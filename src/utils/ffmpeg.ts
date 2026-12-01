@@ -71,14 +71,15 @@ export function buildArgs(
     );
   }
 
-  // Rust: input_format.is_video() && output_format.is_audio()
-  if (isInputVideo && isAudioFormat(outputFormat)) {
-    return buildVideoToAudioArgs(inputPath, outputPath, options);
-  }
-
   // Rust: output_format.is_audio()
   if (isAudioFormat(outputFormat)) {
-    return buildAudioArgs(inputPath, outputPath, outputFormat, options);
+    return buildAudioArgs(
+      inputPath,
+      outputPath,
+      isInputVideo,
+      outputFormat,
+      options,
+    );
   }
 
   // Rust: output_format == FileFormat::Ico
@@ -222,10 +223,14 @@ function buildDefaultArgs(
 function buildAudioArgs(
   inputPath: string,
   outputPath: string,
+  isInputVideo: boolean,
   outputFormat: AudioFormat,
   options: ConversionOptions,
 ): string[] {
   const args = ["-y", "-i", inputPath];
+  if (isInputVideo) {
+    args.push("-vn");
+  }
   const audioOptions = options.audio;
 
   switch (outputFormat) {
@@ -349,14 +354,6 @@ function buildGifToVideoArgs(
   appendVideoOutputOptions(args, outputFormat);
   args.push(outputPath);
   return args;
-}
-
-function buildVideoToAudioArgs(
-  inputPath: string,
-  outputPath: string,
-  _options: ConversionOptions,
-): string[] {
-  return ["-y", "-i", inputPath, "-vn", outputPath];
 }
 
 function appendVideoOutputOptions(
