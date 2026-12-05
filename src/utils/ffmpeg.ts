@@ -7,7 +7,7 @@ import {
 } from "../formats";
 
 /**
- * Rust の conversion::types::ConversionOptions に対応する型。
+ * Rust の conversion::types::ConversionOptions に対応する型
  */
 export type ConversionOptions = {
   width?: number;
