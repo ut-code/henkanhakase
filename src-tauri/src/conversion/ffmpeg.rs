@@ -50,18 +50,16 @@ pub fn build_args(
         )));
     }
 
-    if input_format.is_video() && output_format.is_audio() {
-        return Ok(with_progress(build_video_to_audio_args(
+    // 音声変換（動画からの音声抽出を含む）
+    if output_format.is_audio() {
+        return build_audio_args(
             input_path,
             output_path,
+            input_format,
+            output_format,
             options,
-        )));
-    }
-
-    // 音声変換
-    if output_format.is_audio() {
-        return build_audio_args(input_path, output_path, output_format, options)
-            .map(with_progress);
+        )
+        .map(with_progress);
     }
 
     // ICOのマルチサイズ処理
@@ -279,10 +277,15 @@ fn build_default_args(
 fn build_audio_args(
     input_path: &Path,
     output_path: &Path,
+    input_format: FileFormat,
     output_format: FileFormat,
     options: &ConversionOptions,
 ) -> Result<Vec<String>, String> {
     let mut args = vec!["-y".into(), "-i".into(), path_to_string(input_path)];
+
+    if input_format.is_video() {
+        args.push("-vn".into());
+    }
 
     let audio_options = options.audio.as_ref();
 
@@ -513,23 +516,6 @@ fn build_gif_to_video_args(
     }
 
     append_video_output_options(&mut args, output_format);
-
-    args.push(path_to_string(output_path));
-
-    args
-}
-
-fn build_video_to_audio_args(
-    input_path: &Path,
-    output_path: &Path,
-    _options: &ConversionOptions, // 現時点では不使用だが、将来的にオーディオ変換オプションを追加するため引数として受け取る
-) -> Vec<String> {
-    let mut args = vec![
-        "-y".into(),
-        "-i".into(),
-        path_to_string(input_path),
-        "-vn".into(),
-    ];
 
     args.push(path_to_string(output_path));
 
