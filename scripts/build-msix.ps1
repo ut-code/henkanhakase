@@ -1,4 +1,4 @@
-# Microsoft Store に提出する MSIX パッケージを作る。
+﻿# Microsoft Store に提出する MSIX パッケージを作る。
 # `npm run tauri build` を実行した後に、Windows で実行する。
 #
 # 使い方:
@@ -70,6 +70,11 @@ Copy-Item (Join-Path $msixSourceDir "Strings") $layoutDir -Recurse
 $priConfig = Join-Path $outDir "priconfig.xml"
 & $makepri createconfig /cf $priConfig /dq ja-JP /pv 10.0.0 /o
 if ($LASTEXITCODE -ne 0) { throw "makepri createconfig に失敗しました" }
+# 既定の設定は言語ごとに pri を分割する(バンドル用)。単体の .msix では 1 つの resources.pri にまとめる
+$priConfigXml = [xml](Get-Content $priConfig -Raw)
+$packaging = $priConfigXml.resources.SelectSingleNode("packaging")
+if ($packaging) { [void]$priConfigXml.resources.RemoveChild($packaging) }
+$priConfigXml.Save($priConfig)
 & $makepri new /pr $layoutDir /cf $priConfig /mn (Join-Path $layoutDir "AppxManifest.xml") /of (Join-Path $layoutDir "resources.pri") /o
 if ($LASTEXITCODE -ne 0) { throw "makepri new に失敗しました" }
 Remove-Item (Join-Path $layoutDir "Strings") -Recurse
