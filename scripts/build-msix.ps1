@@ -61,6 +61,11 @@ $assetsDir = New-Item -ItemType Directory -Path (Join-Path $layoutDir "Assets")
 foreach ($icon in @("Square44x44Logo.png", "Square150x150Logo.png", "StoreLogo.png")) {
   Copy-Item (Join-Path $tauriDir "icons/$icon") $assetsDir
 }
+# タスクバーやスタートメニュー用。altform-unplated がないと Windows がアクセントカラーの背景を敷くため、
+# exe と同じ見た目になるよう icon.ico から取り出した画像を入れる
+foreach ($size in @(16, 24, 32, 48, 256)) {
+  Copy-Item (Join-Path $tauriDir "icons/Square44x44Logo.targetsize-${size}_altform-unplated.png") $assetsDir
+}
 
 (Get-Content (Join-Path $msixSourceDir "AppxManifest.xml") -Raw).Replace("{{VERSION}}", $packageVersion) |
   Set-Content (Join-Path $layoutDir "AppxManifest.xml") -Encoding utf8
