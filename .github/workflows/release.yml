@@ -4,6 +4,8 @@ on:
   push:
     tags:
       - "v*"
+  # タグを打たずに成果物(MSIX など)だけ作りたいときに手動で実行する。GitHub Release は作られない
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -27,6 +29,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Validate version
+        if: startsWith(github.ref, 'refs/tags/')
         shell: bash
         run: |
           PACKAGE_VERSION=$(node -p "require('./package.json').version")
@@ -229,6 +232,25 @@ jobs:
             src-tauri/target/release/bundle/**/*.msi
           if-no-files-found: error
 
+      # Microsoft Store に提出する MSIX。Store 側で署名されるので GitHub Release には含めない
+      - name: Build MSIX package
+        shell: pwsh
+        run: ./scripts/build-msix.ps1
+
+      - name: Upload MSIX package
+        uses: actions/upload-artifact@v4
+        with:
+          name: msix-windows
+          path: src-tauri/target/msix/*.msix
+          if-no-files-found: error
+
+      - name: Upload MSIX layout
+        uses: actions/upload-artifact@v4
+        with:
+          name: msix-layout
+          path: src-tauri/target/msix/layout
+          if-no-files-found: error
+
   # macOS版アプリ。IntelとApple Siliconを別々にビルド
   build-macos:
     name: Build macOS (${{ matrix.arch }})
@@ -292,6 +314,7 @@ jobs:
   # 全OSの成果物を集めてGitHub Releaseを作成
   publish:
     name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/')
     needs:
       - build-linux
       - build-windows
