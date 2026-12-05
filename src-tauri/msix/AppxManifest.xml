@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Microsoft Store 向け MSIX パッケージのマニフェスト。scripts/build-msix.ps1 が使う。
+  Identity と PublisherDisplayName は Partner Center の「製品 ID」の値と一致させる。
+  {{VERSION}} はビルド時に tauri.conf.json のバージョン(末尾に .0 を付けたもの)に置き換わる。
+  表示名と説明は Strings/<言語>/Resources.resw から resources.pri に入る。
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+
+  <Identity
+    Name="henkanhakaseDev.3121486F3C582"
+    Publisher="CN=9CB4D7E6-DA99-40FD-BEE6-623F56A2D7B0"
+    Version="{{VERSION}}"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>ms-resource:AppDisplayName</DisplayName>
+    <PublisherDisplayName>henkanhakaseDev</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="ja-JP" />
+    <Resource Language="en" />
+  </Resources>
+
+  <Applications>
+    <Application Id="App" Executable="henkanhakase.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="ms-resource:AppDisplayName"
+        Description="ms-resource:AppDescription"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png" />
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- 同梱の FFmpeg (henkanhakase-ffmpeg.exe) を子プロセスとして起動するために必要 -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>
