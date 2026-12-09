@@ -14,7 +14,6 @@ import {
   writeFile,
 } from "@tauri-apps/plugin-fs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import ArrowIcon from "./assets/arrow.svg";
 import FileIcon from "./assets/file.svg";
 import Logo from "./assets/logo.svg";
 import UploadIcon from "./assets/upload.svg";
@@ -1201,7 +1200,7 @@ function App() {
         {/* Input Panel */}
         <div
           className="
-            flex min-h-[360px] flex-col
+            flex min-h-90 flex-col
             rounded-2xl
             bg-[#ebf4f3]
             p-5
@@ -1229,7 +1228,7 @@ function App() {
             <button
               type="button"
               className="
-                flex flex-1 min-h-[240px] w-full cursor-pointer
+                flex flex-1 min-h-60 w-full cursor-pointer
                 flex-col items-center justify-center
                 rounded-xl
                 border-[1.5px] border-dashed
@@ -1241,7 +1240,7 @@ function App() {
                 hover:border-[#5d75f6]
                 hover:bg-[#e7f8f6]
 
-                max-[980px]:min-h-[200px]
+                max-[980px]:min-h-50
               "
               onClick={() => selectFileWithDialog(false)}
               onDragOver={(event) => {
@@ -1282,12 +1281,12 @@ function App() {
             </button>
           ) : (
             <div className="flex flex-1 flex-col justify-between min-h-0">
-              <div className="max-h-64 overflow-y-auto pr-1">
+              <div className="-m-1 max-h-64 overflow-y-auto p-1 pr-1.5">
                 <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {sourceFiles.map((f) => (
                     <li
                       key={f.id}
-                      className="flex flex-col rounded-xl bg-white/75 p-2 text-xs"
+                      className="flex flex-col rounded-xl bg-white/90 p-2 text-xs shadow-[0_2px_8px_rgba(31,35,102,0.12)] transition-shadow hover:shadow-[0_4px_12px_rgba(31,35,102,0.16)]"
                     >
                       <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-[#d9d9d9]">
                         <button
@@ -1396,18 +1395,21 @@ function App() {
         {/* Conversion Flow */}
         <div
           className="
-            relative flex flex-col items-center justify-center gap-4 self-center
+            relative flex flex-col items-center justify-center gap-5 self-center
 
             max-[980px]:order-1
           "
         >
-          <div className="flex flex-col items-center gap-1.5">
-            <label
-              htmlFor="format"
-              className="text-xs font-medium text-[#757a79]"
-            >
+          <div className="flex items-center justify-center gap-2">
+            <label htmlFor="format" className="sr-only">
               {t("outputFormat")}
             </label>
+
+            {locale === "en" && (
+              <span className="whitespace-nowrap text-lg font-bold text-[#1f2366]">
+                Convert to
+              </span>
+            )}
 
             <FormatDropdown
               value={convertedFormat}
@@ -1415,35 +1417,25 @@ function App() {
               disabled={sourceFiles.length === 0 || isMixedMediaType}
               onChange={handleFormatChange}
             />
+
+            {locale !== "en" && (
+              <span className="whitespace-nowrap text-lg font-bold text-[#1f2366]">
+                に変換
+              </span>
+            )}
           </div>
-
-          <img
-            src={ArrowIcon}
-            alt=""
-            aria-hidden="true"
-            className="w-24 max-[980px]:rotate-90"
-          />
-
-          <p
-            className={`
-              text-xs text-[#757a79]
-              ${sourceFiles.length === 0 || isMixedMediaType ? "invisible" : ""}
-            `}
-          >
-            {t("convertTo", { format: convertedFormat })}
-          </p>
 
           {isConverting ? (
             <button
               type="button"
               className="
-                min-w-[168px]
+                min-w-42
                 cursor-pointer
                 rounded-xl
                 border border-[#d76269]
                 bg-white
                 px-6 py-3
-                text-sm font-bold
+                text-lg font-bold
                 text-[#d76269]
                 transition duration-200
                 hover:bg-[#fff5f5]
@@ -1456,13 +1448,13 @@ function App() {
             <button
               type="button"
               className="
-                min-w-[168px]
+                min-w-42
                 cursor-pointer
                 rounded-xl
                 border-0
                 bg-[#5d75f6]
                 px-6 py-3.5
-                text-sm font-bold
+                text-lg font-bold
                 text-white
                 shadow-[0_4px_12px_rgba(93,117,246,0.28)]
                 transition duration-200
@@ -1490,7 +1482,7 @@ function App() {
         {/* Output Panel */}
         <div
           className="
-            flex min-h-[360px] flex-col
+            flex min-h-90 flex-col
             rounded-2xl
             bg-[#ebf4f3]
             p-5
@@ -1518,7 +1510,7 @@ function App() {
           </div>
 
           {convertedResults.length === 0 ? (
-            <div className="flex flex-1 min-h-[240px] flex-col items-center justify-center rounded-xl bg-white/70 p-6 text-center text-[#757a79]">
+            <div className="flex flex-1 min-h-60 flex-col items-center justify-center rounded-xl bg-white/70 p-6 text-center text-[#757a79]">
               <span
                 className="
                   grid size-12 place-items-center
@@ -1547,12 +1539,12 @@ function App() {
             </div>
           ) : (
             <div className="flex flex-1 flex-col justify-between min-h-0">
-              <div className="max-h-64 w-full overflow-y-auto pr-1">
+              <div className="-m-1 max-h-64 w-full overflow-y-auto p-1 pr-1.5">
                 <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {convertedResults.map((res) => (
                     <li
                       key={res.id}
-                      className="flex flex-col rounded-xl bg-white/75 p-2 text-xs"
+                      className="flex flex-col rounded-xl bg-white/90 p-2 text-xs shadow-[0_2px_8px_rgba(31,35,102,0.12)] transition-shadow hover:shadow-[0_4px_12px_rgba(31,35,102,0.16)]"
                     >
                       {res.convertedFilePath ? (
                         <>

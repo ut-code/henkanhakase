@@ -138,31 +138,33 @@ export function FormatDropdown({
         }}
         className="
           flex
-          w-[168px]
+          w-28
           cursor-pointer
           items-center
           justify-between
           rounded-xl
           border border-[#d5dddc]
-          bg-white
-          px-4
-          py-2.5
-          text-[13px]
+          bg-[#ebf4f3]
+          px-3
+          py-2
+          text-lg
           font-bold
           text-[#1f2366]
           outline-none
           transition duration-200
           hover:border-[#5d75f6]
+          hover:bg-[#e7f8f6]
           focus:border-[#5d75f6]
           disabled:cursor-not-allowed
           disabled:border-[#d5dddc]
           disabled:bg-[#ebf4f3]
           disabled:text-[#757a79]
+          disabled:opacity-65
         "
       >
         <span>{value}</span>
         <svg
-          className={`h-3.5 w-3.5 text-[#757a79] transition-transform duration-200 ${
+          className={`h-4 w-4 shrink-0 text-[#757a79] transition-transform duration-200 ${
             isOpen ? "rotate-180" : ""
           }`}
           fill="none"
@@ -197,10 +199,10 @@ export function FormatDropdown({
               top-[calc(100%+6px)]
               left-0
               z-20
-              w-full
+              min-w-full
               rounded-xl
               border border-[#d5dddc]
-              bg-white
+              bg-[#ebf4f3]
               py-1.5
               shadow-[0_6px_18px_rgba(31,35,102,0.1)]
             "
@@ -216,14 +218,14 @@ export function FormatDropdown({
                   items-center
                   justify-between
                   text-left
-                  text-[13px]
+                  text-sm
                   font-semibold
                   transition-colors
-                  hover:bg-[#ebf4f3]
+                  hover:bg-white
                   hover:text-[#5d75f6]
                   ${
                     item === value
-                      ? "bg-[#e7f8f6] text-[#5d75f6]"
+                      ? "bg-white text-[#5d75f6]"
                       : "text-[#1f2366]"
                   }
                 `}
@@ -237,7 +239,7 @@ export function FormatDropdown({
                     setIsOpen(false);
                     setTooltipFormat(null);
                   }}
-                  className="flex-1 cursor-pointer py-2 pl-4 text-left outline-none"
+                  className="flex-1 cursor-pointer py-2 pl-3 text-left outline-none"
                 >
                   {item}
                 </button>
@@ -250,7 +252,7 @@ export function FormatDropdown({
                     e.stopPropagation();
                     setTooltipFormat(tooltipFormat === item ? null : item);
                   }}
-                  className="mr-3.5 shrink-0 cursor-pointer p-0.5 outline-none"
+                  className="mr-2.5 shrink-0 cursor-pointer p-0.5 outline-none"
                 >
                   <img
                     src={
