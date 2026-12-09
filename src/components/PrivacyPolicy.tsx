@@ -25,7 +25,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
       backLabel="変換はかせに戻る"
       onBack={onBack}
     >
-      <p className="mb-8 text-right text-xs text-[#8e9aab]">
+      <p className="mb-8 text-right text-xs text-[#757a79]">
         制定日：2026年11月21日
       </p>
 
@@ -143,7 +143,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
         </ul>
       </TermsSection>
 
-      <p className="mt-8 text-right text-xs text-[#8e9aab]">以上</p>
+      <p className="mt-8 text-right text-xs text-[#757a79]">以上</p>
     </PolicyLayout>
   );
 }
@@ -156,7 +156,7 @@ function EnglishPrivacyPolicy({ onBack }: PrivacyPolicyProps) {
       backLabel="Back to Henkan Hakase"
       onBack={onBack}
     >
-      <p className="mb-8 text-right text-xs text-[#8e9aab]">
+      <p className="mb-8 text-right text-xs text-[#757a79]">
         Effective date: November 21, 2026
       </p>
 
@@ -313,7 +313,7 @@ function EnglishPrivacyPolicy({ onBack }: PrivacyPolicyProps) {
         </ul>
       </TermsSection>
 
-      <p className="mt-8 text-right text-xs text-[#8e9aab]">End</p>
+      <p className="mt-8 text-right text-xs text-[#757a79]">End</p>
     </PolicyLayout>
   );
 }
@@ -336,31 +336,30 @@ function PolicyLayout({
       lang={lang}
       className="
         min-h-screen
-        bg-[radial-gradient(circle_at_50%_45%,#fff_0,#f6f8fc_57%)]
+        bg-white
         font-['Noto_Sans_JP',sans-serif]
-        text-[#263143]
+        text-[#1f2366]
         antialiased
       "
     >
       <header
         className="
-          flex min-h-17.5 items-center justify-between gap-4
-          border-b border-[#e8ecf4]
-          bg-white/80
-          px-10.5
-          max-[980px]:px-5.5
+          flex min-h-20 items-center justify-between gap-4
+          bg-[#ebf4f3]
+          px-10 py-4
+          max-[980px]:px-5
         "
       >
-        <h1 className="text-lg font-bold tracking-[-0.3px] text-[#1d2c43]">
+        <h1 className="font-['Plus_Jakarta_Sans','Noto_Sans_JP',sans-serif] text-lg font-bold tracking-[-0.3px] text-[#1f2366]">
           {title}
         </h1>
         <button
           type="button"
           onClick={onBack}
           className="
-            cursor-pointer rounded-lg border border-[#dce3ff]
-            bg-white px-3.5 py-2 text-xs font-bold text-[#586cec]
-            transition hover:bg-[#f4f6ff]
+            shrink-0 cursor-pointer rounded-xl
+            bg-[#5d75f6] px-4 py-2 text-xs font-bold text-white
+            transition hover:bg-[#4a62e6]
           "
         >
           {backLabel}
@@ -370,8 +369,8 @@ function PolicyLayout({
       <article
         className="
           mx-auto my-8 w-[min(900px,calc(100%-40px))]
-          rounded-2xl border border-[#e2e7f0]
-          bg-white/90 px-8 py-9 shadow-[0_12px_35px_rgba(39,61,98,0.055)]
+          rounded-2xl bg-[#ebf4f3]
+          px-8 py-9
           max-[640px]:px-5 max-[640px]:py-6
         "
       >
@@ -400,7 +399,7 @@ function ExternalLink({
           void openUrl(href);
         }
       }}
-      className="text-[#586cec] underline"
+      className="text-[#5d75f6] underline transition hover:text-[#4a62e6]"
     >
       {children}
     </a>

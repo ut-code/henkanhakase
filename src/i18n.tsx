@@ -125,6 +125,46 @@ const messages = {
     aboutUtcode: "ut.code(); について",
     website: "公式サイト",
     x: "公式Xアカウント",
+    pdfSettings: "PDF設定",
+    pdfPageSize: "用紙サイズ",
+    pdfOrientation: "用紙の向き",
+    pdfOrientationAuto: "画像に合わせる（自動）",
+    pdfOrientationPortrait: "縦向き",
+    pdfOrientationLandscape: "横向き",
+    pdfMargin: "余白",
+    pdfMarginNone: "なし（0 mm）",
+    pdfFitMode: "画像の配置",
+    pdfFitContain: "全体を収める（縦横比を維持）",
+    pdfFitFill: "用紙いっぱいに配置（縦横比を変更）",
+    pdfHint:
+      "画像1枚につきPDFを1ファイル作成します。余白を除いた領域の中央に配置します。",
+    guideLabel: "変換はかせとは？",
+    guideTitle: "ファイル変換、これ一つ",
+    guideDescription:
+      "変換はかせは、画像・動画・音声の形式を手軽に変換できるアプリです。複数のファイルをまとめて選ぶことや、出力形式や画質などを調整することも可能です。",
+    guideBenefitsTitle: "変換はかせでできること",
+    guideBenefit1Title: "形式をまとめて扱う",
+    guideBenefit1Description:
+      "画像・動画・音声を、ひとつのアプリで簡単に変換できます。",
+    guideBenefit2Title: "複数ファイルを一度に",
+    guideBenefit2Description:
+      "同じ種類のファイルをまとめて選び、一括で変換できます。",
+    guideBenefit3Title: "仕上がりを調整",
+    guideBenefit3Description:
+      "形式に応じてサイズや画質、音質などを細かく設定できます。",
+    guideFormatsTitle: "対応ファイル形式",
+    guideFormatsDescription: "画像・動画・音声の形式に対応しています。",
+    guideFormatsCountLabel: "形式",
+    guideFormatGroupImages: "画像",
+    guideFormatGroupVideo: "動画",
+    guideFormatGroupAudio: "音声",
+    guideFormatsNote:
+      "選べる出力形式や設定は、入力ファイルの種類によって異なります。",
+    guideDownloadTitle: "デスクトップ版を使う",
+    guideDownloadDescription:
+      "お使いの OS に対応するデスクトップ版を、GitHub のリリースページから入手できます。",
+    guideDownloadAction: "ダウンロードページを見る",
+    close: "閉じる",
   },
   en: {
     appName: "Henkan Hakase",
@@ -246,6 +286,45 @@ const messages = {
     aboutUtcode: "About ut.code();",
     website: "Official website",
     x: "Official X account",
+    pdfSettings: "PDF Settings",
+    pdfPageSize: "Page Size",
+    pdfOrientation: "Orientation",
+    pdfOrientationAuto: "Match image (Auto)",
+    pdfOrientationPortrait: "Portrait",
+    pdfOrientationLandscape: "Landscape",
+    pdfMargin: "Margin",
+    pdfMarginNone: "None (0 mm)",
+    pdfFitMode: "Image Placement",
+    pdfFitContain: "Fit inside (Keep aspect ratio)",
+    pdfFitFill: "Fill page (Stretch to fit)",
+    pdfHint:
+      "Creates one PDF file per image, centered within the printable area.",
+    guideLabel: "About Henkan Hakase",
+    guideTitle: "All your file conversions in one place.",
+    guideDescription:
+      "Henkan Hakase converts image, video, and audio formats. Select multiple files and adjust the output format, quality, and size.",
+    guideBenefitsTitle: "What you can do",
+    guideBenefit1Title: "One place for your files",
+    guideBenefit1Description: "Convert images, video, and audio in one app.",
+    guideBenefit2Title: "Work with multiple files",
+    guideBenefit2Description:
+      "Select files of the same kind and convert them together.",
+    guideBenefit3Title: "Control the result",
+    guideBenefit3Description:
+      "Adjust size, image quality, or audio quality where available.",
+    guideFormatsTitle: "Supported file formats",
+    guideFormatsDescription: "Work with image, video, and audio formats.",
+    guideFormatsCountLabel: "formats",
+    guideFormatGroupImages: "Images",
+    guideFormatGroupVideo: "Video",
+    guideFormatGroupAudio: "Audio",
+    guideFormatsNote:
+      "Available output formats and settings depend on the input file type.",
+    guideDownloadTitle: "Use the desktop app",
+    guideDownloadDescription:
+      "Find the desktop download for your operating system on the GitHub releases page.",
+    guideDownloadAction: "View downloads",
+    close: "Close",
   },
 } as const;
 

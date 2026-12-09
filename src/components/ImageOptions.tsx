@@ -81,11 +81,11 @@ export function ImageOptions({
           <div className="flex items-center justify-between text-xs">
             <label
               htmlFor="png-compression"
-              className="font-semibold text-[#415166]"
+              className="font-semibold text-[#1f2366]"
             >
               {t("pngCompression")}
             </label>
-            <span className="rounded bg-[#eef1ff] px-2 py-0.5 font-['Plus_Jakarta_Sans',sans-serif] text-xs font-bold text-[#586cec]">
+            <span className="rounded-md border border-[#d5dddc] bg-white px-2 py-0.5 font-['Plus_Jakarta_Sans',sans-serif] text-xs font-bold text-[#5d75f6]">
               {pngCompressionLevel}
             </span>
           </div>
@@ -98,24 +98,25 @@ export function ImageOptions({
             onChange={(e) =>
               onPngCompressionLevelChange(Number.parseInt(e.target.value, 10))
             }
-            className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#e3e8f1] accent-[#586cec]"
+            className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#d5dddc] accent-[#5d75f6]"
           />
-          <div className="flex justify-between text-[10px] text-[#9aa6b7]">
+          <div className="flex justify-between text-[10px] text-[#757a79]">
             <span>0({t("lowCompression")})</span>
             <span>9({t("highCompression")})</span>
           </div>
         </div>
       )}
+
       {format === "JPEG" && (
         <div className="flex min-w-55 flex-1 max-w-sm flex-col gap-1.5">
           <div className="flex items-center justify-between text-xs">
             <label
               htmlFor="jpeg-quality"
-              className="font-semibold text-[#415166]"
+              className="font-semibold text-[#1f2366]"
             >
               {t("jpegCompression")}
             </label>
-            <span className="rounded bg-[#eef1ff] px-2 py-0.5 font-['Plus_Jakarta_Sans',sans-serif] text-xs font-bold text-[#586cec]">
+            <span className="rounded-md border border-[#d5dddc] bg-white px-2 py-0.5 font-['Plus_Jakarta_Sans',sans-serif] text-xs font-bold text-[#5d75f6]">
               {jpegQV}
             </span>
           </div>
@@ -128,24 +129,25 @@ export function ImageOptions({
             onChange={(e) =>
               onJpegQVChange(Number.parseInt(e.target.value, 10))
             }
-            className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#e3e8f1] accent-[#586cec]"
+            className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#d5dddc] accent-[#5d75f6]"
           />
-          <div className="flex justify-between text-[10px] text-[#9aa6b7]">
+          <div className="flex justify-between text-[10px] text-[#757a79]">
             <span>{t("rangeHighQuality", { value: 1 })}</span>
             <span>{t("rangeLowQuality", { value: 31 })}</span>
           </div>
         </div>
       )}
+
       {format === "WebP" && (
         <div className="flex min-w-55 flex-1 max-w-sm flex-col gap-1.5">
           <div className="flex items-center justify-between text-xs">
             <label
               htmlFor="webp-quality"
-              className="font-semibold text-[#415166]"
+              className="font-semibold text-[#1f2366]"
             >
               {t("webpQuality")}
             </label>
-            <span className="rounded bg-[#eef1ff] px-2 py-0.5 font-['Plus_Jakarta_Sans',sans-serif] text-xs font-bold text-[#586cec]">
+            <span className="rounded-md border border-[#d5dddc] bg-white px-2 py-0.5 font-['Plus_Jakarta_Sans',sans-serif] text-xs font-bold text-[#5d75f6]">
               {webpQV}
             </span>
           </div>
@@ -158,25 +160,26 @@ export function ImageOptions({
             onChange={(e) =>
               onWebpQVChange(Number.parseInt(e.target.value, 10))
             }
-            className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#e3e8f1] accent-[#586cec]"
+            className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#d5dddc] accent-[#5d75f6]"
           />
-          <div className="flex justify-between text-[10px] text-[#9aa6b7]">
+          <div className="flex justify-between text-[10px] text-[#757a79]">
             <span>{t("rangeLowQuality", { value: 1 })}</span>
             <span>{t("rangeHighQuality", { value: 100 })}</span>
           </div>
         </div>
       )}
+
       {format === "AVIF" && (
         <>
           <div className="flex min-w-55 flex-1 max-w-sm flex-col gap-1.5">
             <div className="flex items-center justify-between text-xs">
               <label
                 htmlFor="avif-quality"
-                className="font-semibold text-[#415166]"
+                className="font-semibold text-[#1f2366]"
               >
                 {t("avifQuality")}
               </label>
-              <span className="rounded bg-[#eef1ff] px-2 py-0.5 font-['Plus_Jakarta_Sans',sans-serif] text-xs font-bold text-[#586cec]">
+              <span className="rounded-md border border-[#d5dddc] bg-white px-2 py-0.5 font-['Plus_Jakarta_Sans',sans-serif] text-xs font-bold text-[#5d75f6]">
                 {avifQuality}
               </span>
             </div>
@@ -189,22 +192,23 @@ export function ImageOptions({
               onChange={(e) =>
                 onAvifQualityChange?.(Number.parseInt(e.target.value, 10))
               }
-              className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#e3e8f1] accent-[#586cec]"
+              className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#d5dddc] accent-[#5d75f6]"
             />
-            <div className="flex justify-between text-[10px] text-[#9aa6b7]">
+            <div className="flex justify-between text-[10px] text-[#757a79]">
               <span>{t("rangeHighQuality", { value: 0 })}</span>
               <span>{t("rangeLowQuality", { value: 63 })}</span>
             </div>
           </div>
+
           <div className="flex min-w-55 flex-1 max-w-sm flex-col gap-1.5">
             <div className="flex items-center justify-between text-xs">
               <label
                 htmlFor="avif-speed"
-                className="font-semibold text-[#415166]"
+                className="font-semibold text-[#1f2366]"
               >
                 {t("avifSpeed")}
               </label>
-              <span className="rounded bg-[#eef1ff] px-2 py-0.5 font-['Plus_Jakarta_Sans',sans-serif] text-xs font-bold text-[#586cec]">
+              <span className="rounded-md border border-[#d5dddc] bg-white px-2 py-0.5 font-['Plus_Jakarta_Sans',sans-serif] text-xs font-bold text-[#5d75f6]">
                 {avifSpeed}
               </span>
             </div>
@@ -217,21 +221,22 @@ export function ImageOptions({
               onChange={(e) =>
                 onAvifSpeedChange?.(Number.parseInt(e.target.value, 10))
               }
-              className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#e3e8f1] accent-[#586cec]"
+              className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#d5dddc] accent-[#5d75f6]"
             />
-            <div className="flex justify-between text-[10px] text-[#9aa6b7]">
+            <div className="flex justify-between text-[10px] text-[#757a79]">
               <span>0 ({t("highCompression")})</span>
               <span>8 ({t("lowCompression")})</span>
             </div>
           </div>
         </>
       )}
+
       {format === "BMP" && (
         <>
           <div className="flex min-w-45 flex-1 max-w-xs flex-col gap-1.5">
             <label
               htmlFor="bmp-bit-depth"
-              className="text-xs font-semibold text-[#415166]"
+              className="text-xs font-semibold text-[#1f2366]"
             >
               {t("bitDepth")}
             </label>
@@ -241,7 +246,7 @@ export function ImageOptions({
               onChange={(e) =>
                 onBmpBitDepthChange?.(Number.parseInt(e.target.value, 10))
               }
-              className="rounded-lg border border-[#dfe5ef] bg-white px-2.5 py-1.5 text-xs text-[#3c4a60] outline-none focus:border-[#586cec]"
+              className="cursor-pointer rounded-lg border border-[#d5dddc] bg-white px-3 py-2 text-xs text-[#1f2366] outline-none transition hover:border-[#5d75f6] focus:border-[#5d75f6]"
             >
               <option value={1}>1 bit</option>
               <option value={8}>
@@ -252,23 +257,25 @@ export function ImageOptions({
               <option value={32}>32 bit (Alpha)</option>
             </select>
           </div>
-          <div className="flex min-w-45 flex-1 max-w-xs flex-col gap-1.5 justify-center">
-            <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#415166] mt-4">
+
+          <div className="flex min-w-45 flex-1 max-w-xs flex-col justify-center gap-1.5">
+            <label className="mt-4 flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#1f2366]">
               <input
                 type="checkbox"
                 checked={bmpCompression}
                 onChange={(e) => onBmpCompressionChange?.(e.target.checked)}
-                className="size-4 rounded border-[#dfe5ef] accent-[#586cec]"
+                className="size-4 cursor-pointer rounded border-[#d5dddc] accent-[#5d75f6]"
               />
               {t("enableRleCompression")}
             </label>
           </div>
         </>
       )}
+
       {format === "ICO" && (
         <div className="flex w-full flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <span className="text-xs font-semibold text-[#415166]">
+            <span className="text-xs font-semibold text-[#1f2366]">
               {t("outputSize")}
             </span>
             <div className="flex flex-wrap gap-2">
@@ -279,10 +286,10 @@ export function ImageOptions({
                     key={size}
                     type="button"
                     onClick={() => toggleIcoSize(size)}
-                    className={`rounded-md border px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                    className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                       checked
-                        ? "border-[#586cec] bg-[#eef1ff] text-[#586cec]"
-                        : "border-[#dfe5ef] bg-white text-[#5b687c] hover:bg-[#f4f6ff]"
+                        ? "border-[#5d75f6] bg-[#5d75f6] text-white"
+                        : "border-[#d5dddc] bg-white text-[#1f2366] hover:border-[#5d75f6] hover:bg-[#e7f8f6]"
                     }`}
                   >
                     {size}x{size}
@@ -293,10 +300,10 @@ export function ImageOptions({
           </div>
 
           <div className="flex flex-col gap-2">
-            <span className="text-xs font-semibold text-[#415166]">
+            <span className="text-xs font-semibold text-[#1f2366]">
               {t("details")}
             </span>
-            <div className="flex items-center gap-4 text-xs text-[#5b687c]">
+            <div className="flex flex-wrap items-center gap-4 text-xs text-[#1f2366]">
               <label className="flex cursor-pointer items-center gap-1.5">
                 <input
                   type="radio"
@@ -304,7 +311,7 @@ export function ImageOptions({
                   value="pad"
                   checked={icoFitMode === "pad"}
                   onChange={() => onIcoFitModeChange?.("pad")}
-                  className="accent-[#586cec]"
+                  className="cursor-pointer accent-[#5d75f6]"
                 />
                 {t("keepRatioPadding")}
               </label>
@@ -315,7 +322,7 @@ export function ImageOptions({
                   value="square"
                   checked={icoFitMode === "square"}
                   onChange={() => onIcoFitModeChange?.("square")}
-                  className="accent-[#586cec]"
+                  className="cursor-pointer accent-[#5d75f6]"
                 />
                 {t("stretchToSquare")}
               </label>
@@ -323,6 +330,7 @@ export function ImageOptions({
           </div>
         </div>
       )}
+
       {format === "GIF" && (
         <>
           {(sourceFormat === "GIF" ||
@@ -331,11 +339,11 @@ export function ImageOptions({
               <div className="flex items-center justify-between text-xs">
                 <label
                   htmlFor="gif-fps"
-                  className="font-semibold text-[#415166]"
+                  className="font-semibold text-[#1f2366]"
                 >
                   {t("fps")}
                 </label>
-                <span className="rounded bg-[#eef1ff] px-2 py-0.5 font-['Plus_Jakarta_Sans',sans-serif] text-xs font-bold text-[#586cec]">
+                <span className="rounded-md border border-[#d5dddc] bg-white px-2 py-0.5 font-['Plus_Jakarta_Sans',sans-serif] text-xs font-bold text-[#5d75f6]">
                   {gifFPS} fps
                 </span>
               </div>
@@ -348,23 +356,24 @@ export function ImageOptions({
                 onChange={(e) =>
                   onGifFPSChange(Number.parseInt(e.target.value, 10))
                 }
-                className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#e3e8f1] accent-[#586cec]"
+                className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#d5dddc] accent-[#5d75f6]"
               />
-              <div className="flex justify-between text-[10px] text-[#9aa6b7]">
+              <div className="flex justify-between text-[10px] text-[#757a79]">
                 <span>1 fps</span>
                 <span>120 fps</span>
               </div>
             </div>
           )}
+
           <div className="flex min-w-55 flex-1 max-w-sm flex-col gap-1.5">
             <div className="flex items-center justify-between text-xs">
               <label
                 htmlFor="gif-max-colors"
-                className="font-semibold text-[#415166]"
+                className="font-semibold text-[#1f2366]"
               >
                 {t("colors")}
               </label>
-              <span className="rounded bg-[#eef1ff] px-2 py-0.5 font-['Plus_Jakarta_Sans',sans-serif] text-xs font-bold text-[#586cec]">
+              <span className="rounded-md border border-[#d5dddc] bg-white px-2 py-0.5 font-['Plus_Jakarta_Sans',sans-serif] text-xs font-bold text-[#5d75f6]">
                 {t("colorCount", { value: gifMaxColors })}
               </span>
             </div>
@@ -377,9 +386,9 @@ export function ImageOptions({
               onChange={(e) =>
                 onGifMaxColorsChange(Number.parseInt(e.target.value, 10))
               }
-              className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#e3e8f1] accent-[#586cec]"
+              className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#d5dddc] accent-[#5d75f6]"
             />
-            <div className="flex justify-between text-[10px] text-[#9aa6b7]">
+            <div className="flex justify-between text-[10px] text-[#757a79]">
               <span>{t("colorCount", { value: 2 })}</span>
               <span>{t("colorCount", { value: 256 })}</span>
             </div>

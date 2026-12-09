@@ -1,3 +1,4 @@
+import { useTranslation } from "../i18n";
 import type { PdfConversionOptions } from "../utils/pdfConverter";
 
 interface PdfOptionsProps {
@@ -6,6 +7,8 @@ interface PdfOptionsProps {
 }
 
 export function PdfOptions({ options, onChange }: PdfOptionsProps) {
+  const { t } = useTranslation();
+
   const update = <K extends keyof PdfConversionOptions>(
     key: K,
     value: PdfConversionOptions[K],
@@ -15,11 +18,11 @@ export function PdfOptions({ options, onChange }: PdfOptionsProps) {
 
   return (
     <section className="flex flex-col gap-4">
-      <h3 className="text-xs font-bold text-[#3c4a60]">PDF設定</h3>
+      <h3 className="text-xs font-bold text-[#1f2366]">{t("pdfSettings")}</h3>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1.5 text-xs text-[#5b687c]">
-          <span className="font-semibold">用紙サイズ</span>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <label className="flex flex-col gap-1.5 text-xs text-[#1f2366]">
+          <span className="font-semibold">{t("pdfPageSize")}</span>
           <select
             value={options.pageSize}
             onChange={(event) =>
@@ -28,7 +31,7 @@ export function PdfOptions({ options, onChange }: PdfOptionsProps) {
                 event.target.value as PdfConversionOptions["pageSize"],
               )
             }
-            className="rounded-md border border-[#dfe5ef] bg-white px-2.5 py-2 text-xs"
+            className="cursor-pointer rounded-lg border border-[#d5dddc] bg-white px-3 py-2 text-xs text-[#1f2366] outline-none transition hover:border-[#5d75f6] focus:border-[#5d75f6]"
           >
             <option value="a3">A3</option>
             <option value="a4">A4</option>
@@ -38,8 +41,8 @@ export function PdfOptions({ options, onChange }: PdfOptionsProps) {
           </select>
         </label>
 
-        <label className="flex flex-col gap-1.5 text-xs text-[#5b687c]">
-          <span className="font-semibold">用紙の向き</span>
+        <label className="flex flex-col gap-1.5 text-xs text-[#1f2366]">
+          <span className="font-semibold">{t("pdfOrientation")}</span>
           <select
             value={options.orientation}
             onChange={(event) =>
@@ -48,22 +51,22 @@ export function PdfOptions({ options, onChange }: PdfOptionsProps) {
                 event.target.value as PdfConversionOptions["orientation"],
               )
             }
-            className="rounded-md border border-[#dfe5ef] bg-white px-2.5 py-2 text-xs"
+            className="cursor-pointer rounded-lg border border-[#d5dddc] bg-white px-3 py-2 text-xs text-[#1f2366] outline-none transition hover:border-[#5d75f6] focus:border-[#5d75f6]"
           >
-            <option value="auto">画像に合わせる（自動）</option>
-            <option value="portrait">縦向き</option>
-            <option value="landscape">横向き</option>
+            <option value="auto">{t("pdfOrientationAuto")}</option>
+            <option value="portrait">{t("pdfOrientationPortrait")}</option>
+            <option value="landscape">{t("pdfOrientationLandscape")}</option>
           </select>
         </label>
 
-        <label className="flex flex-col gap-1.5 text-xs text-[#5b687c]">
-          <span className="font-semibold">余白</span>
+        <label className="flex flex-col gap-1.5 text-xs text-[#1f2366]">
+          <span className="font-semibold">{t("pdfMargin")}</span>
           <select
             value={options.marginMm}
             onChange={(event) => update("marginMm", Number(event.target.value))}
-            className="rounded-md border border-[#dfe5ef] bg-white px-2.5 py-2 text-xs"
+            className="cursor-pointer rounded-lg border border-[#d5dddc] bg-white px-3 py-2 text-xs text-[#1f2366] outline-none transition hover:border-[#5d75f6] focus:border-[#5d75f6]"
           >
-            <option value={0}>なし（0 mm）</option>
+            <option value={0}>{t("pdfMarginNone")}</option>
             <option value={5}>5 mm</option>
             <option value={10}>10 mm</option>
             <option value={15}>15 mm</option>
@@ -71,8 +74,8 @@ export function PdfOptions({ options, onChange }: PdfOptionsProps) {
           </select>
         </label>
 
-        <label className="flex flex-col gap-1.5 text-xs text-[#5b687c]">
-          <span className="font-semibold">画像の配置</span>
+        <label className="flex flex-col gap-1.5 text-xs text-[#1f2366]">
+          <span className="font-semibold">{t("pdfFitMode")}</span>
           <select
             value={options.fitMode}
             onChange={(event) =>
@@ -81,17 +84,15 @@ export function PdfOptions({ options, onChange }: PdfOptionsProps) {
                 event.target.value as PdfConversionOptions["fitMode"],
               )
             }
-            className="rounded-md border border-[#dfe5ef] bg-white px-2.5 py-2 text-xs"
+            className="cursor-pointer rounded-lg border border-[#d5dddc] bg-white px-3 py-2 text-xs text-[#1f2366] outline-none transition hover:border-[#5d75f6] focus:border-[#5d75f6]"
           >
-            <option value="contain">全体を収める（縦横比を維持）</option>
-            <option value="fill">用紙いっぱいに配置（縦横比を変更）</option>
+            <option value="contain">{t("pdfFitContain")}</option>
+            <option value="fill">{t("pdfFitFill")}</option>
           </select>
         </label>
       </div>
 
-      <p className="text-[11px] leading-5 text-[#8995a7]">
-        画像1枚につきPDFを1ファイル作成します。余白を除いた領域の中央に配置します。
-      </p>
+      <p className="text-[11px] leading-5 text-[#757a79]">{t("pdfHint")}</p>
     </section>
   );
 }
