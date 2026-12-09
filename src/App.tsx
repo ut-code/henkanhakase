@@ -30,7 +30,10 @@ import { PrivacyPolicy } from "./components/PrivacyPolicy";
 import { ResizeOptions } from "./components/ResizeOptions";
 import { TermsOfService } from "./components/TermsOfService";
 import { VideoOptions } from "./components/VideoOptions";
-import { WebDownloadGuide } from "./components/WebDownloadGuide";
+import {
+  DOWNLOAD_PAGE_URL,
+  WebDownloadGuide,
+} from "./components/WebDownloadGuide";
 import {
   AUDIO_FORMATS,
   type AudioCompressionOptions,
@@ -1134,11 +1137,33 @@ function App() {
           <span>{t("appName")}</span>
         </div>
 
-        {/* Figmaヘッダー中央の #5d75f6 バッジ／アクション用スロット */}
-        <div className="flex justify-center max-[980px]:hidden">
-          <div className="rounded-xl bg-[#5d75f6] px-6 py-2.5 text-sm font-bold text-white shadow-xs">
-            {t("appName")}
-          </div>
+        {/* Web 版のみヘッダー中央にダウンロードページへのリンクを表示 */}
+        <div
+          className={
+            isTauri()
+              ? "max-[980px]:hidden"
+              : "flex justify-center max-[980px]:order-3 max-[980px]:col-span-2"
+          }
+        >
+          {!isTauri() && (
+            <a
+              href={DOWNLOAD_PAGE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="
+                inline-flex items-center justify-center
+                rounded-xl bg-[#5d75f6] px-6 py-2.5
+                text-sm font-bold text-white shadow-xs
+                transition hover:bg-[#4a62e6]
+                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5d75f6]
+              "
+            >
+              {t("headerDownloadGuide")}
+              <span aria-hidden="true" className="ml-1.5">
+                ↗
+              </span>
+            </a>
+          )}
         </div>
 
         <div className="flex items-center justify-end gap-3 text-xs text-[#757a79]">

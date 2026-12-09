@@ -165,6 +165,7 @@ const messages = {
       "お使いの OS に対応するデスクトップ版を、GitHub のリリースページから入手できます。",
     guideDownloadAction: "ダウンロードページを見る",
     close: "閉じる",
+    headerDownloadGuide: "アプリをダウンロード",
   },
   en: {
     appName: "Henkan Hakase",
@@ -325,6 +326,7 @@ const messages = {
       "Find the desktop download for your operating system on the GitHub releases page.",
     guideDownloadAction: "View downloads",
     close: "Close",
+    headerDownloadGuide: "Download the App",
   },
 } as const;
 

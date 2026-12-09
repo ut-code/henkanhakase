@@ -6,6 +6,9 @@ import {
 } from "../formats";
 import { type Locale, useTranslation } from "../i18n";
 
+export const DOWNLOAD_PAGE_URL =
+  "https://github.com/ut-code/henkanhakase/releases";
+
 const formatGroups = [
   { key: "guideFormatGroupImages", formats: IMAGE_FORMATS },
   { key: "guideFormatGroupVideo", formats: VIDEO_FORMATS },
@@ -57,7 +60,7 @@ export function WebDownloadGuide(_props: { locale?: Locale }) {
             {t("guideDownloadDescription")}
           </p>
           <a
-            href="https://github.com/ut-code/henkanhakase/releases"
+            href={DOWNLOAD_PAGE_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#5d75f6] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#4a62e6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5d75f6]"
@@ -145,7 +148,7 @@ export function WebDownloadGuide(_props: { locale?: Locale }) {
         </p>
 
         <a
-          href="https://github.com/ut-code/henkanhakase/releases"
+          href={DOWNLOAD_PAGE_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-8 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#5d75f6] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#4a62e6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5d75f6]"
