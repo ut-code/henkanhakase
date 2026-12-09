@@ -1219,13 +1219,9 @@ function App() {
             </div>
 
             {sourceFiles.length > 0 && (
-              <button
-                type="button"
-                onClick={clearAllSourceFiles}
-                className="shrink-0 cursor-pointer text-xs font-medium text-[#d76269] hover:underline"
-              >
-                {t("clearAll")}
-              </button>
+              <span className="shrink-0 text-xs font-medium text-[#757a79]">
+                {t("totalCount", { count: sourceFiles.length })}
+              </span>
             )}
           </div>
 
@@ -1334,9 +1330,20 @@ function App() {
               </div>
 
               <div className="mt-4 flex shrink-0 items-center justify-between pt-2">
-                <span className="text-xs font-medium text-[#757a79]">
-                  {t("totalCount", { count: sourceFiles.length })}
-                </span>
+                <button
+                  type="button"
+                  onClick={clearAllSourceFiles}
+                  className="
+                    shrink-0 cursor-pointer
+                    rounded-lg border-0 bg-transparent
+                    px-3 py-2
+                    text-xs font-bold text-[#d76269]
+                    transition duration-200
+                    hover:bg-[#d76269]/10
+                  "
+                >
+                  {t("clearAll")}
+                </button>
                 <button
                   type="button"
                   onClick={() => selectFileWithDialog(true)}
