@@ -58,13 +58,16 @@ export function WebDownloadGuide(_props: { locale?: Locale }) {
           <h3 className="text-xl font-bold text-[var(--color-ink)]">
             {t("guideDownloadTitle")}
           </h3>
+          <p className="mt-3 text-sm leading-6 text-[var(--color-muted)]">
+            {t("guideDownloadDescription")}
+          </p>
           <a
             href={DOWNLOAD_PAGE_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--color-primary)] px-5 py-3 text-sm font-bold text-white transition hover:bg-[var(--color-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
           >
-            {t("guideDownloadAction")}
+            {t("downloadWindows")}
             <span aria-hidden="true" className="ml-2">
               ↗
             </span>
@@ -152,7 +155,7 @@ export function WebDownloadGuide(_props: { locale?: Locale }) {
           rel="noopener noreferrer"
           className="mt-8 inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--color-primary)] px-5 py-3 text-sm font-bold text-white transition hover:bg-[var(--color-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
         >
-          {t("guideDownloadAction")}
+          {t("downloadWindows")}
           <span aria-hidden="true" className="ml-2">
             ↗
           </span>

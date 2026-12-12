@@ -129,7 +129,7 @@ function App() {
   } | null>(null);
 
   const [convertedFormat, setConvertedFormat] = useState<Format>("PNG");
-  const [detailsOpen, setDetailsOpen] = useState(true);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [isConverting, setIsConverting] = useState(false);
   const [conversionProgress, setConversionProgress] = useState<number | null>(
     null,
@@ -1133,7 +1133,7 @@ function App() {
           "
         >
           <img src={Logo} alt="" className="h-10 w-auto shrink-0" />
-          <span>{t("appName")}</span>
+          <span className="text-[var(--color-primary)]">{t("appName")}</span>
         </div>
 
         {/* Web 版のみヘッダー中央にダウンロードページへのリンクを表示 */}

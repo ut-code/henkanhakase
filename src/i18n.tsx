@@ -162,8 +162,7 @@ const messages = {
       "選べる出力形式や設定は、入力ファイルの種類によって異なります。",
     guideDownloadTitle: "デスクトップ版を使う",
     guideDownloadDescription:
-      "お使いの OS に対応するデスクトップ版を、GitHub のリリースページから入手できます。",
-    guideDownloadAction: "ダウンロードページを見る",
+      "デスクトップ版をダウンロードして、より高速に変換しましょう。",
     close: "閉じる",
     headerDownloadGuide: "アプリをダウンロード",
   },
@@ -323,8 +322,7 @@ const messages = {
       "Available output formats and settings depend on the input file type.",
     guideDownloadTitle: "Use the desktop app",
     guideDownloadDescription:
-      "Find the desktop download for your operating system on the GitHub releases page.",
-    guideDownloadAction: "View downloads",
+      "Download the desktop app for faster conversions.",
     close: "Close",
     headerDownloadGuide: "Download the App",
   },
