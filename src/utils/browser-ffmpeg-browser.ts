@@ -6,7 +6,10 @@ import {
   formatToExtension,
   IMAGE_FORMATS,
   type ImageFormat,
+  isAudioFormat,
   type MediaDimensions,
+  VIDEO_FORMATS,
+  type VideoFormat,
 } from "../formats.ts";
 import { buildArgs } from "./ffmpeg.ts";
 
@@ -216,6 +219,19 @@ export async function convertBrowserFile(
       inputName,
       new Uint8Array(await file.arrayBuffer()),
     );
+
+    if (
+      VIDEO_FORMATS.includes(inputFormat as VideoFormat) &&
+      isAudioFormat(outputFormat) &&
+      !(await hasDecodableAudioStream(instance, inputName))
+    ) {
+      throw JSON.stringify({
+        code: "conversion_failed",
+        detail:
+          "入力動画にデコード可能な音声ストリームがありません。無音の動画である可能性があります。",
+      });
+    }
+
     // Rust: ffmpeg::build_args
     const args = buildArgs(
       inputName,
@@ -246,6 +262,27 @@ export async function convertBrowserFile(
     await instance.deleteFile(inputName).catch(() => {});
     await instance.deleteFile(outputName).catch(() => {});
   }
+}
+
+async function hasDecodableAudioStream(
+  instance: FFmpeg,
+  inputName: string,
+): Promise<boolean> {
+  const logs: string[] = [];
+  const onLog = ({ message }: { message: string }) => logs.push(message);
+  instance.on("log", onLog);
+
+  try {
+    // Like the desktop probe, listing input streams exits nonzero because no output was requested.
+    await instance.exec(["-hide_banner", "-i", inputName]);
+  } finally {
+    instance.off("log", onLog);
+  }
+
+  return logs.some((line) => {
+    const stream = line.match(/Stream #0:\d+.*Audio:\s*([^,\s]+)/)?.[1];
+    return stream != null && stream !== "none";
+  });
 }
 
 async function convertImageToAvif(

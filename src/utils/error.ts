@@ -20,8 +20,19 @@ export function apiErrorMessage(error: unknown, t: Translation): string {
     timestamp_fetch_failed: "error_timestamp_fetch_failed",
     output_file_not_generated: "error_output_file_not_generated",
   } as const;
-  if (typeof code === "string" && code in errorKeys)
-    return t(errorKeys[code as keyof typeof errorKeys]);
+  if (typeof code === "string" && code in errorKeys) {
+    const message = t(errorKeys[code as keyof typeof errorKeys]);
+    if (
+      typeof value === "object" &&
+      value !== null &&
+      "detail" in value &&
+      typeof value.detail === "string" &&
+      value.detail.trim()
+    ) {
+      return `${message}: ${value.detail.trim()}`;
+    }
+    return message;
+  }
 
   const detail = errorDetail(value);
   return detail ? `${t("error_unexpected")}: ${detail}` : t("error_unexpected");
