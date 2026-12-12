@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use super::types::{ConversionOptions, FileFormat, IcoFitMode};
+use super::types::{ConversionOptions, FileFormat, IcoFitMode, ResizeFitMode};
 
 // libx264 は GPL のため、LGPL 版の FFmpeg を同梱するビルド(Mac App Store 向けなど)では
 // `lgpl-ffmpeg` feature を有効にして macOS 標準の VideoToolbox で H.264 にエンコードする
@@ -159,6 +159,7 @@ fn build_default_args(
         options.height,
         output_format.is_video(),
         options.anti_aliasing.unwrap_or(true),
+        options.resize_fit_mode,
     );
 
     // ICO形式でリサイズ明示がない場合、アスペクト比を維持して256px以内に収める自動フィルターを設定
@@ -448,6 +449,7 @@ fn build_video_or_gif_to_gif_args(
         options.height,
         false,
         options.anti_aliasing.unwrap_or(true),
+        options.resize_fit_mode,
     )
     .unwrap_or_else(|| "scale=iw:ih:flags=lanczos".into());
 
@@ -497,6 +499,7 @@ fn build_gif_to_video_args(
         options.height,
         true,
         options.anti_aliasing.unwrap_or(true),
+        options.resize_fit_mode,
     ) {
         args.extend(["-vf".into(), scale]);
     } else {
@@ -592,31 +595,38 @@ fn build_scale_filter(
     height: Option<u32>,
     require_even: bool,
     anti_aliasing: bool,
+    fit_mode: ResizeFitMode,
 ) -> Option<String> {
     let flags = if anti_aliasing { "lanczos" } else { "neighbor" };
-    let scale = match (width, height) {
-        (Some(width), Some(height)) => {
-            let width = normalize_dimension(width, require_even);
-            let height = normalize_dimension(height, require_even);
-            Some(format!("scale={width}:{height}:flags={flags}"))
-        }
+    let (Some(width), Some(height)) = (width, height) else {
+        let scale = match (width, height) {
+            (Some(width), None) => {
+                let width = normalize_dimension(width, require_even);
+                let height = if require_even { -2 } else { -1 }; // -1：縦横比を保って、指定された寸法からもう一方を計算する, - -2：同じように計算し、結果を偶数サイズにする
+                Some(format!("scale={width}:{height}:flags={flags}"))
+            }
+            (None, Some(height)) => {
+                let width = if require_even { -2 } else { -1 };
+                let height = normalize_dimension(height, require_even);
+                Some(format!("scale={width}:{height}:flags={flags}"))
+            }
+            _ => None,
+        }?;
+        return Some(format!("{scale},setsar=1"));
+    };
 
-        (Some(width), None) => {
-            let width = normalize_dimension(width, require_even);
-            let height = if require_even { -2 } else { -1 };
-            Some(format!("scale={width}:{height}:flags={flags}"))
-        }
+    let width = normalize_dimension(width, require_even);
+    let height = normalize_dimension(height, require_even);
+    let scale = match fit_mode {
+        ResizeFitMode::Stretch => format!("scale={width}:{height}:flags={flags}"),
+        ResizeFitMode::Contain => format!(
+            "scale={width}:{height}:force_original_aspect_ratio=decrease:flags={flags},pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=white"
+        ),
+        ResizeFitMode::Cover => format!(
+            "scale={width}:{height}:force_original_aspect_ratio=increase:flags={flags},crop={width}:{height}"
+        ),
+    };
 
-        (None, Some(height)) => {
-            let width = if require_even { -2 } else { -1 };
-            let height = normalize_dimension(height, require_even);
-            Some(format!("scale={width}:{height}:flags={flags}"))
-        }
-
-        (None, None) => None,
-    }?;
-
-    // 指定したピクセル寸法がそのまま表示寸法になるよう、入力のSARを引き継がない
     Some(format!("{scale},setsar=1"))
 }
 
@@ -634,7 +644,7 @@ fn path_to_string(path: &Path) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{build_scale_filter, crf_to_videotoolbox_quality};
+    use super::{build_scale_filter, crf_to_videotoolbox_quality, ResizeFitMode};
 
     #[test]
     fn maps_crf_to_videotoolbox_quality() {
@@ -646,7 +656,7 @@ mod tests {
     #[test]
     fn uses_lanczos_when_anti_aliasing_is_enabled() {
         assert_eq!(
-            build_scale_filter(Some(100), Some(100), false, true),
+            build_scale_filter(Some(100), Some(100), false, true, ResizeFitMode::Stretch),
             Some("scale=100:100:flags=lanczos,setsar=1".into()),
         );
     }
@@ -654,8 +664,24 @@ mod tests {
     #[test]
     fn uses_nearest_neighbor_when_anti_aliasing_is_disabled() {
         assert_eq!(
-            build_scale_filter(Some(100), Some(100), false, false),
+            build_scale_filter(Some(100), Some(100), false, false, ResizeFitMode::Stretch),
             Some("scale=100:100:flags=neighbor,setsar=1".into()),
+        );
+    }
+
+    #[test]
+    fn adds_white_padding_for_contain_fit_mode() {
+        assert_eq!(
+            build_scale_filter(Some(160), Some(90), false, true, ResizeFitMode::Contain),
+            Some("scale=160:90:force_original_aspect_ratio=decrease:flags=lanczos,pad=160:90:(ow-iw)/2:(oh-ih)/2:color=white,setsar=1".into()),
+        );
+    }
+
+    #[test]
+    fn center_crops_for_cover_fit_mode() {
+        assert_eq!(
+            build_scale_filter(Some(160), Some(90), false, true, ResizeFitMode::Cover),
+            Some("scale=160:90:force_original_aspect_ratio=increase:flags=lanczos,crop=160:90,setsar=1".into()),
         );
     }
 }

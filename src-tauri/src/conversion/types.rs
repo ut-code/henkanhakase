@@ -252,11 +252,22 @@ pub enum IcoFitMode {
     Square,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum ResizeFitMode {
+    #[default]
+    Stretch,
+    Contain,
+    Cover,
+}
+
 #[derive(Debug, Clone, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct ConversionOptions {
     pub width: Option<u32>,
     pub height: Option<u32>,
+    #[serde(default)]
+    pub resize_fit_mode: ResizeFitMode,
     /// リサイズ時に Lanczos 補間を使うか。未指定時は従来どおり有効。
     pub anti_aliasing: Option<bool>,
     pub compression_level: Option<u32>,

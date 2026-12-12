@@ -2,7 +2,7 @@ use heif_oxide::{decode_file, Pixels};
 use image::{DynamicImage, ImageFormat, RgbImage, RgbaImage};
 use std::path::Path;
 
-use super::types::{ConversionOptions, FileFormat, MediaDimensions};
+use super::types::{ConversionOptions, FileFormat, MediaDimensions, ResizeFitMode};
 use super::ConversionError;
 use crate::conversion::ErrorCode;
 
@@ -38,6 +38,9 @@ pub fn convert_heic(
     output_format: FileFormat,
     options: &ConversionOptions,
 ) -> Result<(), ConversionError> {
+    options
+        .validate(output_format)
+        .map_err(|_| ConversionError::new(ErrorCode::InvalidOptions))?;
     let mut img = decode_heic(input_path)?;
 
     // リサイズ処理 (オプションが設定されている場合)
@@ -47,7 +50,18 @@ pub fn convert_heic(
         } else {
             image::imageops::FilterType::Nearest
         };
-        img = img.resize_exact(w, h, filter);
+        img = match options.resize_fit_mode {
+            ResizeFitMode::Stretch => img.resize_exact(w, h, filter),
+            ResizeFitMode::Contain => {
+                let resized = img.resize(w, h, filter).to_rgba8();
+                let mut canvas = RgbaImage::from_pixel(w, h, image::Rgba([255, 255, 255, 255]));
+                let x = (w - resized.width()) / 2;
+                let y = (h - resized.height()) / 2;
+                image::imageops::overlay(&mut canvas, &resized, i64::from(x), i64::from(y));
+                DynamicImage::ImageRgba8(canvas)
+            }
+            ResizeFitMode::Cover => img.resize_to_fill(w, h, filter),
+        };
     }
 
     match output_format {

@@ -148,6 +148,9 @@ function App() {
   );
   const [resizeWidth, setResizeWidth] = useState(1);
   const [resizeHeight, setResizeHeight] = useState(1);
+  const [resizeFitMode, setResizeFitMode] = useState<
+    "stretch" | "contain" | "cover"
+  >("stretch");
   const [antiAliasing, setAntiAliasing] = useState(true);
   const [lastChangedResizeAxis, setLastChangedResizeAxis] = useState<
     "width" | "height"
@@ -214,6 +217,7 @@ function App() {
         ? {
             width: resizeWidth,
             height: resizeHeight,
+            resizeFitMode,
             aspectRatioLocked,
             antiAliasing,
             resizeMode,
@@ -393,6 +397,7 @@ function App() {
       setConvertedSettingsKey(null);
       setDimensionProbeError(null);
       setAspectRatioLocked(true);
+      setResizeFitMode("stretch");
       setAntiAliasing(true);
       setLastChangedResizeAxis("width");
 
@@ -508,6 +513,7 @@ function App() {
         resizeOptions = {
           width: resizeWidth,
           height: resizeHeight,
+          resizeFitMode,
           antiAliasing,
         };
       } else if (resizeMode === "individual" && targetFileDimensions) {
@@ -529,12 +535,14 @@ function App() {
           resizeOptions = {
             width: calculatedWidth,
             height: calculatedHeight,
+            resizeFitMode,
             antiAliasing,
           };
         } else {
           resizeOptions = {
             width: resizeWidth,
             height: resizeHeight,
+            resizeFitMode,
             antiAliasing,
           };
         }
@@ -542,6 +550,7 @@ function App() {
         resizeOptions = {
           width: resizeWidth,
           height: resizeHeight,
+          resizeFitMode,
           antiAliasing,
         };
       }
@@ -1692,12 +1701,14 @@ function App() {
                       antiAliasing={antiAliasing}
                       width={resizeWidth}
                       height={resizeHeight}
+                      resizeFitMode={resizeFitMode}
                       isLoading={isProbingDimensions}
                       error={dimensionProbeError}
                       onAspectRatioLockedChange={handleAspectRatioLockedChange}
                       onAntiAliasingChange={setAntiAliasing}
                       onWidthChange={handleResizeWidthChange}
                       onHeightChange={handleResizeHeightChange}
+                      onResizeFitModeChange={setResizeFitMode}
                     />
                   )}
 

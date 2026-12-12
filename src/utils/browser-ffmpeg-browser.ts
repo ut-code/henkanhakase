@@ -179,7 +179,9 @@ export async function convertBrowserFile(
   if (inputFormat === "HEIC") {
     const pngBlob = await convertHeicToPng(file);
     if (outputFormat === "PNG") {
-      return pngBlob;
+      return options.width != null || options.height != null
+        ? convertImageToPng(pngBlob, options)
+        : pngBlob;
     }
 
     const pngFile = new File([pngBlob], "decoded.png", {
@@ -299,7 +301,48 @@ async function convertImageToCanvasFormat(
     if (!context) {
       throw new Error("Canvas context is unavailable");
     }
-    context.drawImage(image, 0, 0, targetWidth, targetHeight);
+    const fitMode = options.resizeFitMode ?? "stretch";
+    if (
+      options.width != null &&
+      options.height != null &&
+      fitMode === "contain"
+    ) {
+      context.fillStyle = "white";
+      context.fillRect(0, 0, targetWidth, targetHeight);
+      const scale = Math.min(
+        targetWidth / image.naturalWidth,
+        targetHeight / image.naturalHeight,
+      );
+      const drawWidth = image.naturalWidth * scale;
+      const drawHeight = image.naturalHeight * scale;
+      context.drawImage(
+        image,
+        (targetWidth - drawWidth) / 2,
+        (targetHeight - drawHeight) / 2,
+        drawWidth,
+        drawHeight,
+      );
+    } else if (
+      options.width != null &&
+      options.height != null &&
+      fitMode === "cover"
+    ) {
+      const scale = Math.max(
+        targetWidth / image.naturalWidth,
+        targetHeight / image.naturalHeight,
+      );
+      const drawWidth = image.naturalWidth * scale;
+      const drawHeight = image.naturalHeight * scale;
+      context.drawImage(
+        image,
+        (targetWidth - drawWidth) / 2,
+        (targetHeight - drawHeight) / 2,
+        drawWidth,
+        drawHeight,
+      );
+    } else {
+      context.drawImage(image, 0, 0, targetWidth, targetHeight);
+    }
 
     const quality =
       mimeType === "image/avif" && options.avifQuality != null

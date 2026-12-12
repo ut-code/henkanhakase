@@ -12,6 +12,7 @@ import {
 export type ConversionOptions = {
   width?: number;
   height?: number;
+  resizeFitMode?: "stretch" | "contain" | "cover";
   antiAliasing?: boolean;
   compressionLevel?: number;
   qVJpeg?: number;
@@ -141,6 +142,7 @@ function buildDefaultArgs(
     options.height,
     VIDEO_FORMATS.includes(outputFormat as VideoFormat),
     options.antiAliasing ?? true,
+    options.resizeFitMode ?? "stretch",
   );
 
   // Rust側と同じく、ICOのリサイズ指定がない場合は256px以内に収めます。
@@ -302,6 +304,7 @@ function buildVideoOrGifToGifArgs(
       options.height,
       false,
       options.antiAliasing ?? true,
+      options.resizeFitMode ?? "stretch",
     ) ?? "scale=iw:ih:flags=lanczos";
   const filter = `fps=${fps},${scale},split[s0][s1];[s0]palettegen=max_colors=${options.maxColors ?? 256}:reserve_transparent=0[p];[s1][p]paletteuse`;
 
@@ -332,6 +335,7 @@ function buildGifToVideoArgs(
     options.height,
     true,
     options.antiAliasing ?? true,
+    options.resizeFitMode ?? "stretch",
   );
 
   if (scaleFilter != null) {
@@ -395,12 +399,24 @@ function buildScaleFilter(
   height: number | undefined,
   requireEven: boolean,
   antiAliasing: boolean,
+  fitMode: "stretch" | "contain" | "cover",
 ): string | undefined {
   const flags = antiAliasing ? "lanczos" : "neighbor";
   let scale: string | undefined;
 
   if (width != null && height != null) {
-    scale = `scale=${normalizeDimension(width, requireEven)}:${normalizeDimension(height, requireEven)}:flags=${flags}`;
+    const targetWidth = normalizeDimension(width, requireEven);
+    const targetHeight = normalizeDimension(height, requireEven);
+    switch (fitMode) {
+      case "contain":
+        scale = `scale=${targetWidth}:${targetHeight}:force_original_aspect_ratio=decrease:flags=${flags},pad=${targetWidth}:${targetHeight}:(ow-iw)/2:(oh-ih)/2:color=white`;
+        break;
+      case "cover":
+        scale = `scale=${targetWidth}:${targetHeight}:force_original_aspect_ratio=increase:flags=${flags},crop=${targetWidth}:${targetHeight}`;
+        break;
+      default:
+        scale = `scale=${targetWidth}:${targetHeight}:flags=${flags}`;
+    }
   } else if (width != null) {
     scale = `scale=${normalizeDimension(width, requireEven)}:${requireEven ? -2 : -1}:flags=${flags}`;
   } else if (height != null) {
