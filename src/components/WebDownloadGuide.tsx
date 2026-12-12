@@ -33,10 +33,10 @@ const copy = {
     formatGroups: ["画像", "動画", "音声"],
     formatsNote:
       "選べる出力形式や設定は、入力ファイルの種類によって異なります。",
-    downloadTitle: "デスクトップ版を使う",
+    downloadTitle: "デスクトップ版をダウンロード",
     downloadDescription:
-      "お使いの OS に対応するデスクトップ版を、GitHub のリリースページから入手できます。",
-    downloadAction: "ダウンロードページを見る",
+      "デスクトップアプリ版をダウンロードして、より高速に変換しましょう。",
+    downloadWindows: "Windows",
   },
   en: {
     label: "About Henkan Hakase",
@@ -65,10 +65,9 @@ const copy = {
     formatGroups: ["Images", "Video", "Audio"],
     formatsNote:
       "Available output formats and settings depend on the input file type.",
-    downloadTitle: "Use the desktop app",
-    downloadDescription:
-      "Find the desktop download for your operating system on the GitHub releases page.",
-    downloadAction: "View downloads",
+    downloadTitle: "Download the desktop app",
+    downloadDescription: "Download the desktop app and convert files faster.",
+    downloadWindows: "Windows",
   },
 } as const;
 
@@ -102,12 +101,12 @@ export function WebDownloadGuide({ locale }: { locale: Locale }) {
             {text.downloadDescription}
           </p>
           <a
-            href="https://github.com/ut-code/henkanhakase/releases"
+            href="https://apps.microsoft.com/detail/9p26jpjxgn7t?hl=ja-JP&gl=JP"
             target="_blank"
             rel="noopener noreferrer"
             className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#586cec] px-5 py-3 text-sm font-bold text-white hover:bg-[#455ad4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#586cec]"
           >
-            {text.downloadAction}
+            {text.downloadWindows}
             <span aria-hidden="true" className="ml-2">
               ↗
             </span>
@@ -192,7 +191,7 @@ export function WebDownloadGuide({ locale }: { locale: Locale }) {
           rel="noopener noreferrer"
           className="mt-8 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#586cec] px-5 py-3 text-sm font-bold text-white hover:bg-[#455ad4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#586cec]"
         >
-          {text.downloadAction}
+          {text.downloadWindows}
           <span aria-hidden="true" className="ml-2">
             ↗
           </span>
