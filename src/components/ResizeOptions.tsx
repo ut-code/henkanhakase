@@ -54,11 +54,11 @@ export function ResizeOptions({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="text-xs font-semibold text-[#1f2366]">
+        <span className="text-xs font-semibold text-[var(--color-ink)]">
           {t("outputSize")}
         </span>
 
-        <span className="text-[11px] text-[#757a79]">
+        <span className="text-[11px] text-[var(--color-muted)]">
           {isLoading
             ? t("sourceSizeLoading")
             : dimensions
@@ -67,11 +67,13 @@ export function ResizeOptions({
         </span>
       </div>
 
-      {error && <p className="m-0 text-[11px] text-[#d76269]">{error}</p>}
+      {error && (
+        <p className="m-0 text-[11px] text-[var(--color-danger)]">{error}</p>
+      )}
 
       {dimensions && (
         <div className="flex flex-wrap items-end gap-4">
-          <label className="flex min-w-35 flex-col gap-1.5 text-xs font-semibold text-[#1f2366]">
+          <label className="flex min-w-35 flex-col gap-1.5 text-xs font-semibold text-[var(--color-ink)]">
             {t("width")}
             <input
               type="number"
@@ -83,13 +85,15 @@ export function ResizeOptions({
               onKeyDown={(event) => {
                 if (event.key === "Enter") event.currentTarget.blur();
               }}
-              className="rounded-lg border border-[#d5dddc] bg-white px-3 py-2 text-xs font-normal text-[#1f2366] outline-none transition hover:border-[#5d75f6] focus:border-[#5d75f6]"
+              className="rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs font-normal text-[var(--color-ink)] outline-none transition hover:border-[var(--color-primary)] focus:border-[var(--color-primary)]"
             />
           </label>
 
-          <span className="pb-2 text-xs font-semibold text-[#757a79]">×</span>
+          <span className="pb-2 text-xs font-semibold text-[var(--color-muted)]">
+            ×
+          </span>
 
-          <label className="flex min-w-35 flex-col gap-1.5 text-xs font-semibold text-[#1f2366]">
+          <label className="flex min-w-35 flex-col gap-1.5 text-xs font-semibold text-[var(--color-ink)]">
             {t("height")}
             <input
               type="number"
@@ -101,28 +105,28 @@ export function ResizeOptions({
               onKeyDown={(event) => {
                 if (event.key === "Enter") event.currentTarget.blur();
               }}
-              className="rounded-lg border border-[#d5dddc] bg-white px-3 py-2 text-xs font-normal text-[#1f2366] outline-none transition hover:border-[#5d75f6] focus:border-[#5d75f6]"
+              className="rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs font-normal text-[var(--color-ink)] outline-none transition hover:border-[var(--color-primary)] focus:border-[var(--color-primary)]"
             />
           </label>
 
-          <label className="flex cursor-pointer items-center gap-2 pb-2 text-xs text-[#1f2366]">
+          <label className="flex cursor-pointer items-center gap-2 pb-2 text-xs text-[var(--color-ink)]">
             <input
               type="checkbox"
               checked={aspectRatioLocked}
               onChange={(event) =>
                 onAspectRatioLockedChange(event.target.checked)
               }
-              className="size-4 cursor-pointer accent-[#5d75f6]"
+              className="size-4 cursor-pointer accent-[var(--color-primary)]"
             />
             {t("lockAspect")}
           </label>
 
-          <label className="flex cursor-pointer items-center gap-2 pb-2 text-xs text-[#1f2366]">
+          <label className="flex cursor-pointer items-center gap-2 pb-2 text-xs text-[var(--color-ink)]">
             <input
               type="checkbox"
               checked={antiAliasing}
               onChange={(event) => onAntiAliasingChange(event.target.checked)}
-              className="size-4 cursor-pointer accent-[#5d75f6]"
+              className="size-4 cursor-pointer accent-[var(--color-primary)]"
             />
             {t("antiAliasing")}
           </label>

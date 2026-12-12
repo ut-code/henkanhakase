@@ -42,7 +42,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="mt-auto bg-[#5d75f6] px-6 py-12 text-white">
+    <footer className="mt-auto bg-[var(--color-primary)] px-6 py-12 text-white">
       <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-10 md:grid-cols-3 md:gap-12">
         <div className="flex flex-col items-center text-center md:items-start md:text-left">
           <div className="flex items-center">

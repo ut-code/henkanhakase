@@ -23,19 +23,19 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
         min-h-screen
         bg-white
         font-['Noto_Sans_JP',sans-serif]
-        text-[#1f2366]
+        text-[var(--color-ink)]
         antialiased
       "
     >
       <header
         className="
           flex min-h-20 items-center justify-between gap-4
-          bg-[#ebf4f3]
+          bg-[var(--color-secondary)]
           px-10 py-4
           max-[980px]:px-5
         "
       >
-        <h1 className="font-['Plus_Jakarta_Sans','Noto_Sans_JP',sans-serif] text-lg font-bold tracking-[-0.3px] text-[#1f2366]">
+        <h1 className="font-['Plus_Jakarta_Sans','Noto_Sans_JP',sans-serif] text-lg font-bold tracking-[-0.3px] text-[var(--color-ink)]">
           変換はかせ 利用規約
         </h1>
         <button
@@ -43,8 +43,8 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
           onClick={onBack}
           className="
             shrink-0 cursor-pointer rounded-xl
-            bg-[#5d75f6] px-4 py-2 text-xs font-bold text-white
-            transition hover:bg-[#4a62e6]
+            bg-[var(--color-primary)] px-4 py-2 text-xs font-bold text-white
+            transition hover:bg-[var(--color-primary-hover)]
           "
         >
           変換はかせに戻る
@@ -54,12 +54,12 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
       <article
         className="
           mx-auto my-8 w-[min(900px,calc(100%-40px))]
-          rounded-2xl bg-[#ebf4f3]
+          rounded-2xl bg-[var(--color-secondary)]
           px-8 py-9
           max-[640px]:px-5 max-[640px]:py-6
         "
       >
-        <p className="mb-8 text-right text-xs text-[#757a79]">
+        <p className="mb-8 text-right text-xs text-[var(--color-muted)]">
           制定日：2026年10月17日
         </p>
 
@@ -199,7 +199,7 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
                 onClick={() => {
                   void licenseViewer.show("LICENSEファイル", "LICENSE");
                 }}
-                className="cursor-pointer text-[#5d75f6] underline transition hover:text-[#4a62e6]"
+                className="cursor-pointer text-[var(--color-primary)] underline transition hover:text-[var(--color-primary-hover)]"
               >
                 LICENSEファイル
               </button>
@@ -215,7 +215,7 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
                     "THIRD_PARTY_LICENSES.txt",
                   );
                 }}
-                className="cursor-pointer text-[#5d75f6] underline transition hover:text-[#4a62e6]"
+                className="cursor-pointer text-[var(--color-primary)] underline transition hover:text-[var(--color-primary-hover)]"
               >
                 ライセンス情報
               </button>
@@ -234,7 +234,9 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
           </p>
         </TermsSection>
 
-        <p className="mt-8 text-right text-xs text-[#757a79]">以上</p>
+        <p className="mt-8 text-right text-xs text-[var(--color-muted)]">
+          以上
+        </p>
       </article>
       {licenseViewer.element}
     </main>
@@ -250,19 +252,19 @@ function EnglishTermsOfService({ onBack }: TermsOfServiceProps) {
         min-h-screen
         bg-white
         font-['Noto_Sans_JP',sans-serif]
-        text-[#1f2366]
+        text-[var(--color-ink)]
         antialiased
       "
     >
       <header
         className="
           flex min-h-20 items-center justify-between gap-4
-          bg-[#ebf4f3]
+          bg-[var(--color-secondary)]
           px-10 py-4
           max-[980px]:px-5
         "
       >
-        <h1 className="font-['Plus_Jakarta_Sans','Noto_Sans_JP',sans-serif] text-lg font-bold tracking-[-0.3px] text-[#1f2366]">
+        <h1 className="font-['Plus_Jakarta_Sans','Noto_Sans_JP',sans-serif] text-lg font-bold tracking-[-0.3px] text-[var(--color-ink)]">
           Henkan Hakase Terms of Service
         </h1>
         <div className="flex items-center gap-3">
@@ -271,8 +273,8 @@ function EnglishTermsOfService({ onBack }: TermsOfServiceProps) {
             onClick={onBack}
             className="
               shrink-0 cursor-pointer rounded-xl
-              bg-[#5d75f6] px-4 py-2 text-xs font-bold text-white
-              transition hover:bg-[#4a62e6]
+              bg-[var(--color-primary)] px-4 py-2 text-xs font-bold text-white
+              transition hover:bg-[var(--color-primary-hover)]
             "
           >
             Back to Henkan Hakase
@@ -283,12 +285,12 @@ function EnglishTermsOfService({ onBack }: TermsOfServiceProps) {
       <article
         className="
           mx-auto my-8 w-[min(900px,calc(100%-40px))]
-          rounded-2xl bg-[#ebf4f3]
+          rounded-2xl bg-[var(--color-secondary)]
           px-8 py-9
           max-[640px]:px-5 max-[640px]:py-6
         "
       >
-        <p className="mb-8 text-right text-xs text-[#757a79]">
+        <p className="mb-8 text-right text-xs text-[var(--color-muted)]">
           Effective date: October 17, 2026
         </p>
 
@@ -455,7 +457,7 @@ function EnglishTermsOfService({ onBack }: TermsOfServiceProps) {
                 onClick={() => {
                   void licenseViewer.show("LICENSE file", "LICENSE");
                 }}
-                className="cursor-pointer text-[#5d75f6] underline transition hover:text-[#4a62e6]"
+                className="cursor-pointer text-[var(--color-primary)] underline transition hover:text-[var(--color-primary-hover)]"
               >
                 LICENSE file
               </button>
@@ -473,7 +475,7 @@ function EnglishTermsOfService({ onBack }: TermsOfServiceProps) {
                     "THIRD_PARTY_LICENSES.txt",
                   );
                 }}
-                className="cursor-pointer text-[#5d75f6] underline transition hover:text-[#4a62e6]"
+                className="cursor-pointer text-[var(--color-primary)] underline transition hover:text-[var(--color-primary-hover)]"
               >
                 license information
               </button>
@@ -495,7 +497,7 @@ function EnglishTermsOfService({ onBack }: TermsOfServiceProps) {
           </p>
         </TermsSection>
 
-        <p className="mt-8 text-right text-xs text-[#757a79]">End</p>
+        <p className="mt-8 text-right text-xs text-[var(--color-muted)]">End</p>
       </article>
       {licenseViewer.element}
     </main>
@@ -537,8 +539,10 @@ export function TermsSection({
 }) {
   return (
     <section className="mb-8 last:mb-0">
-      <h2 className="mb-3 text-base font-bold text-[#1f2366]">{title}</h2>
-      <div className="space-y-3 text-sm leading-7 text-[#1f2366]">
+      <h2 className="mb-3 text-base font-bold text-[var(--color-ink)]">
+        {title}
+      </h2>
+      <div className="space-y-3 text-sm leading-7 text-[var(--color-ink)]">
         {children}
       </div>
     </section>

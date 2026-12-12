@@ -1106,7 +1106,7 @@ function App() {
         flex min-h-screen flex-col
         bg-white
         font-['Noto_Sans_JP',sans-serif]
-        text-[#1f2366]
+        text-[var(--color-ink)]
         antialiased
       "
     >
@@ -1114,7 +1114,7 @@ function App() {
       <header
         className="
           grid h-24 shrink-0 grid-cols-[1fr_auto_1fr] items-center
-          bg-[#ebf4f3]
+          bg-[var(--color-secondary)]
           px-10
           max-[980px]:h-auto
           max-[980px]:grid-cols-[1fr_auto]
@@ -1129,7 +1129,7 @@ function App() {
             font-['Plus_Jakarta_Sans','Noto_Sans_JP',sans-serif]
             text-xl font-bold
             tracking-[-0.3px]
-            text-[#1f2366]
+            text-[var(--color-ink)]
           "
         >
           <img src={Logo} alt="" className="h-10 w-auto shrink-0" />
@@ -1151,10 +1151,10 @@ function App() {
               rel="noopener noreferrer"
               className="
                 inline-flex items-center justify-center
-                rounded-xl bg-[#5d75f6] px-6 py-2.5
+                rounded-xl bg-[var(--color-primary)] px-6 py-2.5
                 text-sm font-bold text-white shadow-xs
-                transition hover:bg-[#4a62e6]
-                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5d75f6]
+                transition hover:bg-[var(--color-primary-hover)]
+                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]
               "
             >
               {t("headerDownloadGuide")}
@@ -1165,7 +1165,7 @@ function App() {
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-3 text-xs text-[#757a79]">
+        <div className="flex items-center justify-end gap-3 text-xs text-[var(--color-muted)]">
           <label className="flex items-center gap-1">
             <span className="sr-only">{t("language")}</span>
             <select
@@ -1173,7 +1173,7 @@ function App() {
               onChange={(event) =>
                 setLocale(event.target.value as typeof locale)
               }
-              className="cursor-pointer rounded-lg border border-[#d5dddc] bg-white px-3 py-1.5 text-xs font-medium text-[#1f2366] outline-none transition hover:border-[#5d75f6] focus:border-[#5d75f6]"
+              className="cursor-pointer rounded-lg border border-[var(--color-border)] bg-white px-3 py-1.5 text-xs font-medium text-[var(--color-ink)] outline-none transition hover:border-[var(--color-primary)] focus:border-[var(--color-primary)]"
             >
               <option value="ja">日本語</option>
               <option value="en">English</option>
@@ -1199,30 +1199,19 @@ function App() {
       >
         {/* Input Panel */}
         <div
-          className="
+          className={`
             flex min-h-90 flex-col
             rounded-2xl
-            bg-[#ebf4f3]
-            p-5
+            bg-[var(--color-secondary)]
+            ${sourceFiles.length > 0 ? "p-5" : ""}
 
             max-[980px]:order-0
             max-[980px]:min-h-0
-          "
+          `}
         >
-          <div className="mb-3 flex items-start justify-between gap-2">
-            <div>
-              <h1 className="text-sm font-bold text-[#1f2366]">
-                {t("sourceTitle")}
-              </h1>
-              <p className="mt-0.5 text-xs text-[#757a79]">{t("sourceHint")}</p>
-            </div>
-
-            {sourceFiles.length > 0 && (
-              <span className="shrink-0 text-xs font-medium text-[#757a79]">
-                {t("totalCount", { count: sourceFiles.length })}
-              </span>
-            )}
-          </div>
+          {sourceFiles.length > 0 && (
+            <div className="flex items-center justify-end p-5 pb-0"></div>
+          )}
 
           {sourceFiles.length === 0 ? (
             <button
@@ -1230,15 +1219,15 @@ function App() {
               className="
                 flex flex-1 min-h-60 w-full cursor-pointer
                 flex-col items-center justify-center
-                rounded-xl
+                rounded-2xl
                 border-[1.5px] border-dashed
-                border-[#a4b4f4]
+                border-[var(--color-drop-border)]
                 bg-white/75
                 p-6
-                text-[#757a79]
+                text-[var(--color-muted)]
                 transition duration-200
-                hover:border-[#5d75f6]
-                hover:bg-[#e7f8f6]
+                hover:border-[var(--color-primary)]
+                hover:bg-[var(--color-accent-soft)]
 
                 max-[980px]:min-h-50
               "
@@ -1257,11 +1246,10 @@ function App() {
                 className="
                   grid size-12 place-items-center
                   rounded-xl
-                  bg-[#e7f8f6]
-                  text-[#5d75f6]
+                  text-[var(--color-primary)]
                 "
               >
-                <img src={UploadIcon} alt="" />
+                <img src={UploadIcon} className="size-10" alt="" />
               </span>
 
               <strong
@@ -1272,12 +1260,11 @@ function App() {
                   text-ellipsis
                   whitespace-nowrap
                   text-sm
-                  text-[#1f2366]
+                  text-[var(--color-ink)]
                 "
               >
                 {t("dropFile")}
               </strong>
-              <span className="text-xs text-[#757a79]">{t("chooseFile")}</span>
             </button>
           ) : (
             <div className="flex flex-1 flex-col justify-between min-h-0">
@@ -1286,9 +1273,9 @@ function App() {
                   {sourceFiles.map((f) => (
                     <li
                       key={f.id}
-                      className="flex flex-col rounded-xl bg-white/90 p-2 text-xs shadow-[0_2px_8px_rgba(31,35,102,0.12)] transition-shadow hover:shadow-[0_4px_12px_rgba(31,35,102,0.16)]"
+                      className="flex flex-col rounded-xl bg-white/90 p-2 text-xs shadow-[0_2px_8px_rgb(var(--color-ink-rgb)/0.12)] transition-shadow hover:shadow-[0_4px_12px_rgb(var(--color-ink-rgb)/0.16)]"
                     >
-                      <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-[#d9d9d9]">
+                      <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-[var(--color-secondary)]">
                         <button
                           type="button"
                           onClick={() =>
@@ -1309,17 +1296,17 @@ function App() {
                         <button
                           type="button"
                           onClick={() => removeSourceFile(f.id)}
-                          className="absolute top-1.5 right-1.5 grid size-5 cursor-pointer place-items-center rounded-full bg-black/55 text-[10px] text-white transition hover:bg-[#d76269]"
+                          className="absolute top-1.5 right-1.5 grid size-5 cursor-pointer place-items-center rounded-full bg-black/55 text-[10px] text-white transition hover:bg-[var(--color-danger)]"
                           title={t("delete")}
                         >
                           ✕
                         </button>
                       </div>
                       <div className="mt-1.5 min-w-0 text-left">
-                        <div className="truncate font-medium text-[#1f2366]">
+                        <div className="truncate font-medium text-[var(--color-ink)]">
                           {f.name}
                         </div>
-                        <div className="text-[10px] font-medium text-[#757a79]">
+                        <div className="text-[10px] font-medium text-[var(--color-muted)]">
                           {f.format}
                         </div>
                       </div>
@@ -1336,9 +1323,9 @@ function App() {
                     shrink-0 cursor-pointer
                     rounded-lg border-0 bg-transparent
                     px-3 py-2
-                    text-xs font-bold text-[#d76269]
+                    text-xs font-bold text-[var(--color-danger)]
                     transition duration-200
-                    hover:bg-[#d76269]/10
+                    hover:bg-[var(--color-danger)]/10
                   "
                 >
                   {t("clearAll")}
@@ -1349,11 +1336,11 @@ function App() {
                   className="
                     cursor-pointer
                     rounded-lg
-                    bg-[#5d75f6]
+                    bg-[var(--color-primary)]
                     px-4 py-2
                     text-xs font-bold text-white
                     transition duration-200
-                    hover:bg-[#4a62e6]
+                    hover:bg-[var(--color-primary-hover)]
                   "
                 >
                   {t("addFile")}
@@ -1380,13 +1367,13 @@ function App() {
           )}
 
           {isMixedMediaType && (
-            <p className="mt-2 whitespace-pre-line text-[11px] leading-[1.6] text-[#d76269]">
+            <p className="mt-2 whitespace-pre-line text-[11px] leading-[1.6] text-[var(--color-danger)]">
               {t("mixedTypeWarning")}
             </p>
           )}
 
           {error && (
-            <p className="mt-2 whitespace-pre-line text-[11px] leading-[1.6] text-[#d76269]">
+            <p className="mt-2 whitespace-pre-line text-[11px] leading-[1.6] text-[var(--color-danger)]">
               {error}
             </p>
           )}
@@ -1406,7 +1393,7 @@ function App() {
             </label>
 
             {locale === "en" && (
-              <span className="whitespace-nowrap text-lg font-bold text-[#1f2366]">
+              <span className="whitespace-nowrap text-lg font-bold text-[var(--color-ink)]">
                 Convert to
               </span>
             )}
@@ -1419,7 +1406,7 @@ function App() {
             />
 
             {locale !== "en" && (
-              <span className="whitespace-nowrap text-lg font-bold text-[#1f2366]">
+              <span className="whitespace-nowrap text-lg font-bold text-[var(--color-ink)]">
                 に変換
               </span>
             )}
@@ -1432,13 +1419,13 @@ function App() {
                 min-w-42
                 cursor-pointer
                 rounded-xl
-                border border-[#d76269]
+                border border-[var(--color-danger)]
                 bg-white
                 px-6 py-3
                 text-lg font-bold
-                text-[#d76269]
+                text-[var(--color-danger)]
                 transition duration-200
-                hover:bg-[#fff5f5]
+                hover:bg-[var(--color-accent-soft)]
               "
               onClick={cancelConversion}
             >
@@ -1452,17 +1439,17 @@ function App() {
                 cursor-pointer
                 rounded-xl
                 border-0
-                bg-[#5d75f6]
-                px-6 py-3.5
+                bg-[var(--color-primary)]
+                px-3.5 py-3.5
                 text-lg font-bold
                 text-white
-                shadow-[0_4px_12px_rgba(93,117,246,0.28)]
+                shadow-[0_4px_12px_rgb(var(--color-primary-rgb)/0.28)]
                 transition duration-200
                 hover:-translate-y-px
-                hover:bg-[#4a62e6]
+                hover:bg-[var(--color-primary-hover)]
                 disabled:cursor-not-allowed
-                disabled:bg-[#d9d9d9]
-                disabled:text-[#757a79]
+                disabled:bg-[var(--color-neutral)]
+                disabled:text-[var(--color-muted)]
                 disabled:shadow-none
                 disabled:transform-none
               "
@@ -1484,7 +1471,7 @@ function App() {
           className="
             flex min-h-90 flex-col
             rounded-2xl
-            bg-[#ebf4f3]
+            bg-[var(--color-secondary)]
             p-5
 
             max-[980px]:order-2
@@ -1493,14 +1480,13 @@ function App() {
         >
           <div className="mb-3 flex items-start justify-between gap-2">
             <div>
-              <h2 className="text-sm font-bold text-[#1f2366]">
+              <h2 className="text-sm font-bold text-[var(--color-ink)]">
                 {t("outputTitle")}
               </h2>
-              <p className="mt-0.5 text-xs text-[#757a79]">{t("outputHint")}</p>
             </div>
 
             {convertedResults.length > 0 && (
-              <span className="shrink-0 text-xs font-medium text-[#757a79]">
+              <span className="shrink-0 text-xs font-medium text-[var(--color-muted)]">
                 {t("convertedCount", {
                   success: successfulConversionsCount,
                   total: convertedResults.length,
@@ -1510,16 +1496,15 @@ function App() {
           </div>
 
           {convertedResults.length === 0 ? (
-            <div className="flex flex-1 min-h-60 flex-col items-center justify-center rounded-xl bg-white/70 p-6 text-center text-[#757a79]">
+            <div className="flex flex-1 min-h-60 flex-col items-center justify-center rounded-xl bg-white/70 p-6 text-center text-[var(--color-muted)]">
               <span
                 className="
                   grid size-12 place-items-center
                   rounded-xl
-                  bg-[#e7f8f6]
-                  text-[#757a79]
+                  text-[var(--color-muted)]
                 "
               >
-                <img src={FileIcon} alt="" />
+                <img src={FileIcon} className="size-10" alt="" />
               </span>
 
               <strong
@@ -1530,12 +1515,11 @@ function App() {
                   text-ellipsis
                   whitespace-nowrap
                   text-sm
-                  text-[#1f2366]
+                  text-[var(--color-ink)]
                 "
               >
                 {t("noOutput")}
               </strong>
-              <span className="text-xs">{t("addAndConvert")}</span>
             </div>
           ) : (
             <div className="flex flex-1 flex-col justify-between min-h-0">
@@ -1544,7 +1528,7 @@ function App() {
                   {convertedResults.map((res) => (
                     <li
                       key={res.id}
-                      className="flex flex-col rounded-xl bg-white/90 p-2 text-xs shadow-[0_2px_8px_rgba(31,35,102,0.12)] transition-shadow hover:shadow-[0_4px_12px_rgba(31,35,102,0.16)]"
+                      className="flex flex-col rounded-xl bg-white/90 p-2 text-xs shadow-[0_2px_8px_rgb(var(--color-ink-rgb)/0.12)] transition-shadow hover:shadow-[0_4px_12px_rgb(var(--color-ink-rgb)/0.16)]"
                     >
                       {res.convertedFilePath ? (
                         <>
@@ -1558,7 +1542,7 @@ function App() {
                                 title: res.convertedFileName || "",
                               })
                             }
-                            className="group relative aspect-square w-full cursor-pointer overflow-hidden rounded-lg bg-[#d9d9d9] [&_img]:size-full [&_img]:object-cover [&_video]:size-full [&_video]:object-cover"
+                            className="group relative aspect-square w-full cursor-pointer overflow-hidden rounded-lg bg-[var(--color-secondary)] [&_img]:size-full [&_img]:object-cover [&_video]:size-full [&_video]:object-cover"
                             title={t("clickToEnlarge")}
                           >
                             <MediaPreview
@@ -1571,24 +1555,22 @@ function App() {
                               🔍
                             </div>
                           </button>
-
-                          <button
-                            type="button"
-                            onClick={() => saveSingleFile(res)}
-                            className="mt-2 w-full cursor-pointer rounded-md bg-[#5d75f6] px-2 py-1 text-[11px] font-bold text-white transition hover:bg-[#4a62e6]"
-                          >
-                            {t("save")}
-                          </button>
-
                           <div
-                            className="mt-1.5 truncate rounded bg-[#d9d9d9]/60 px-1.5 py-0.5 text-left text-[10px] font-medium text-[#1f2366]"
+                            className="mt-1.5 truncate rounded px-1.5 py-0.5 text-left text-[10px] font-medium text-[var(--color-ink)]"
                             title={res.convertedFileName ?? ""}
                           >
                             {res.convertedFileName}
                           </div>
+                          <button
+                            type="button"
+                            onClick={() => saveSingleFile(res)}
+                            className="mt-1 w-full cursor-pointer rounded-md bg-[var(--color-primary)] px-2 py-2 text-[11px] font-bold text-white transition hover:bg-[var(--color-primary-hover)]"
+                          >
+                            {t("save")}
+                          </button>
                         </>
                       ) : (
-                        <div className="flex aspect-square items-center justify-center rounded-lg bg-[#fff5f5] p-2 text-left text-[11px] text-[#d76269]">
+                        <div className="flex aspect-square items-center justify-center rounded-lg bg-[var(--color-danger-bg)] p-2 text-left text-[11px] text-[var(--color-danger)]">
                           <span>
                             ✕ {res.sourceName}: {res.error}
                           </span>
@@ -1607,12 +1589,12 @@ function App() {
                       cursor-pointer
                       rounded-lg
                       border-0
-                      bg-[#5d75f6]
+                      bg-[var(--color-primary)]
                       px-5 py-2
                       text-xs font-bold
                       text-white
                       transition duration-200
-                      hover:bg-[#4a62e6]
+                      hover:bg-[var(--color-primary-hover)]
                     "
                     onClick={saveAllFiles}
                   >
@@ -1632,8 +1614,7 @@ function App() {
           w-[min(1190px,calc(100%-80px))]
           overflow-hidden
           rounded-xl
-          bg-[#ebf4f3]
-
+          bg-[var(--color-secondary)]
           max-[980px]:w-[calc(100%-40px)]
         "
       >
@@ -1642,20 +1623,19 @@ function App() {
           className="
             flex h-11 w-full cursor-pointer items-center
             border-0
-            bg-[#d9d9d9]
             px-5
             text-left
             text-xs
             font-bold
-            text-[#1f2366]
-            transition hover:bg-[#cfcfcf]
+            text-[var(--color-ink)]
+            transition hover:bg-[var(--color-accent-soft)]
           "
           onClick={() => setDetailsOpen(!detailsOpen)}
           aria-expanded={detailsOpen}
         >
           <span
             className={[
-              "mr-2.5 inline-block text-sm text-[#1f2366] transition-transform",
+              "mr-2.5 inline-block text-sm text-[var(--color-ink)] transition-transform",
               detailsOpen ? "rotate-0" : "rotate-180",
             ].join(" ")}
           >
@@ -1672,10 +1652,10 @@ function App() {
                   convertedFormat !== "ICO" &&
                   convertedFormat !== "PDF" && (
                     <div className="flex flex-col gap-1.5 rounded-lg bg-white/80 p-3">
-                      <span className="text-xs font-semibold text-[#1f2366]">
+                      <span className="text-xs font-semibold text-[var(--color-ink)]">
                         {t("multipleResizeMode")}
                       </span>
-                      <div className="flex items-center gap-4 text-xs text-[#757a79]">
+                      <div className="flex items-center gap-4 text-xs text-[var(--color-muted)]">
                         <label className="flex cursor-pointer items-center gap-1.5">
                           <input
                             type="radio"
@@ -1683,7 +1663,7 @@ function App() {
                             value="individual"
                             checked={resizeMode === "individual"}
                             onChange={() => setResizeMode("individual")}
-                            className="accent-[#5d75f6]"
+                            className="accent-[var(--color-primary)]"
                           />
                           {t("resizeIndividual")}
                         </label>
@@ -1694,7 +1674,7 @@ function App() {
                             value="uniform"
                             checked={resizeMode === "uniform"}
                             onChange={() => setResizeMode("uniform")}
-                            className="accent-[#5d75f6]"
+                            className="accent-[var(--color-primary)]"
                           />
                           {t("resizeUniform")}
                         </label>
@@ -1722,7 +1702,7 @@ function App() {
                   )}
 
                 {convertedFormat !== "ICO" && convertedFormat !== "PDF" && (
-                  <div className="h-px w-full bg-[#d5dddc]" />
+                  <div className="h-px w-full bg-[var(--color-border)]" />
                 )}
 
                 {convertedFormat === "PDF" ? (
@@ -1776,7 +1756,7 @@ function App() {
                 onChange={setAudioCompression}
               />
             ) : (
-              <p className="text-xs text-[#757a79]">
+              <p className="text-xs text-[var(--color-muted)]">
                 {sourceFiles.length > 0
                   ? t("noOptions")
                   : t("chooseForOptions")}

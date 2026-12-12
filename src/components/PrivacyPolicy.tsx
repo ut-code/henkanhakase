@@ -25,7 +25,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
       backLabel="変換はかせに戻る"
       onBack={onBack}
     >
-      <p className="mb-8 text-right text-xs text-[#757a79]">
+      <p className="mb-8 text-right text-xs text-[var(--color-muted)]">
         制定日：2026年11月21日
       </p>
 
@@ -143,7 +143,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
         </ul>
       </TermsSection>
 
-      <p className="mt-8 text-right text-xs text-[#757a79]">以上</p>
+      <p className="mt-8 text-right text-xs text-[var(--color-muted)]">以上</p>
     </PolicyLayout>
   );
 }
@@ -156,7 +156,7 @@ function EnglishPrivacyPolicy({ onBack }: PrivacyPolicyProps) {
       backLabel="Back to Henkan Hakase"
       onBack={onBack}
     >
-      <p className="mb-8 text-right text-xs text-[#757a79]">
+      <p className="mb-8 text-right text-xs text-[var(--color-muted)]">
         Effective date: November 21, 2026
       </p>
 
@@ -313,7 +313,7 @@ function EnglishPrivacyPolicy({ onBack }: PrivacyPolicyProps) {
         </ul>
       </TermsSection>
 
-      <p className="mt-8 text-right text-xs text-[#757a79]">End</p>
+      <p className="mt-8 text-right text-xs text-[var(--color-muted)]">End</p>
     </PolicyLayout>
   );
 }
@@ -338,19 +338,19 @@ function PolicyLayout({
         min-h-screen
         bg-white
         font-['Noto_Sans_JP',sans-serif]
-        text-[#1f2366]
+        text-[var(--color-ink)]
         antialiased
       "
     >
       <header
         className="
           flex min-h-20 items-center justify-between gap-4
-          bg-[#ebf4f3]
+          bg-[var(--color-secondary)]
           px-10 py-4
           max-[980px]:px-5
         "
       >
-        <h1 className="font-['Plus_Jakarta_Sans','Noto_Sans_JP',sans-serif] text-lg font-bold tracking-[-0.3px] text-[#1f2366]">
+        <h1 className="font-['Plus_Jakarta_Sans','Noto_Sans_JP',sans-serif] text-lg font-bold tracking-[-0.3px] text-[var(--color-ink)]">
           {title}
         </h1>
         <button
@@ -358,8 +358,8 @@ function PolicyLayout({
           onClick={onBack}
           className="
             shrink-0 cursor-pointer rounded-xl
-            bg-[#5d75f6] px-4 py-2 text-xs font-bold text-white
-            transition hover:bg-[#4a62e6]
+            bg-[var(--color-primary)] px-4 py-2 text-xs font-bold text-white
+            transition hover:bg-[var(--color-primary-hover)]
           "
         >
           {backLabel}
@@ -369,7 +369,7 @@ function PolicyLayout({
       <article
         className="
           mx-auto my-8 w-[min(900px,calc(100%-40px))]
-          rounded-2xl bg-[#ebf4f3]
+          rounded-2xl bg-[var(--color-secondary)]
           px-8 py-9
           max-[640px]:px-5 max-[640px]:py-6
         "
@@ -399,7 +399,7 @@ function ExternalLink({
           void openUrl(href);
         }
       }}
-      className="text-[#5d75f6] underline transition hover:text-[#4a62e6]"
+      className="text-[var(--color-primary)] underline transition hover:text-[var(--color-primary-hover)]"
     >
       {children}
     </a>
