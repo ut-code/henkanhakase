@@ -138,6 +138,24 @@ pub async fn convert(
             (input_path.clone(), request.input_format, None)
         };
 
+    let audio_stream_index = if effective_input_format.is_video()
+        && (request.output_format.is_audio() || request.output_format.is_video())
+    {
+        probe_audio_stream_index(app, &effective_input_path).await?
+    } else {
+        None
+    };
+
+    if effective_input_format.is_video()
+        && request.output_format.is_audio()
+        && audio_stream_index.is_none()
+    {
+        return Err(ConversionError::with_detail(
+            ErrorCode::ConversionFailed,
+            "入力動画にデコード可能な音声ストリームがありません。無音の動画である可能性があります。"
+        ));
+    }
+
     let mut duration_ms = request
         .duration_ms
         .or(probe_duration_ms(app, &effective_input_path).await);
@@ -157,6 +175,7 @@ pub async fn convert(
         effective_input_format,
         request.output_format,
         &request.options,
+        audio_stream_index,
     )
     .map_err(|_| ConversionError::new(ErrorCode::InvalidOptions))?;
 
@@ -172,6 +191,8 @@ pub async fn convert(
         .spawn()
         .map_err(|_| ConversionError::new(ErrorCode::FfmpegStartFailed))?;
 
+    let mut ffmpeg_stderr = String::new();
+
     loop {
         if cancel_flag.load(Ordering::Relaxed) {
             let _ = child.kill();
@@ -180,9 +201,7 @@ pub async fn convert(
 
         if let Ok(Some(event)) = tokio::time::timeout(Duration::from_millis(100), rx.recv()).await {
             match event {
-                tauri_plugin_shell::process::CommandEvent::Stdout(bytes)
-                | tauri_plugin_shell::process::CommandEvent::Stderr(bytes) => {
-                    // Stderrも受信
+                tauri_plugin_shell::process::CommandEvent::Stdout(bytes) => {
                     if let Ok(output) = std::str::from_utf8(&bytes) {
                         for line in output.lines() {
                             if let Some(progress) = percentage(line.trim(), duration_ms) {
@@ -191,9 +210,37 @@ pub async fn convert(
                         }
                     }
                 }
+                tauri_plugin_shell::process::CommandEvent::Stderr(bytes) => {
+                    if let Ok(output) = std::str::from_utf8(&bytes) {
+                        for line in output.lines() {
+                            ffmpeg_stderr.push_str(line);
+                            ffmpeg_stderr.push('\n');
+                            // Keep only the end of stderr, where the actual failure is reported.
+                            if ffmpeg_stderr.len() > 4096 {
+                                ffmpeg_stderr = ffmpeg_stderr
+                                    .chars()
+                                    .skip(ffmpeg_stderr.chars().count() - 4096)
+                                    .collect();
+                            }
+                        }
+                    }
+                }
                 tauri_plugin_shell::process::CommandEvent::Terminated(payload) => {
                     if payload.code != Some(0) {
-                        return Err(ConversionError::new(ErrorCode::ConversionFailed));
+                        let detail = ffmpeg_stderr
+                            .trim()
+                            .lines()
+                            .rev()
+                            .take(12)
+                            .collect::<Vec<_>>();
+                        let detail = detail.into_iter().rev().collect::<Vec<_>>().join("\n");
+                        if detail.is_empty() {
+                            return Err(ConversionError::new(ErrorCode::ConversionFailed));
+                        }
+                        return Err(ConversionError::with_detail(
+                            ErrorCode::ConversionFailed,
+                            detail,
+                        ));
                     }
                     break;
                 }
@@ -226,6 +273,42 @@ async fn probe_duration_ms(app: &AppHandle, input_path: &Path) -> Option<u64> {
         .await
         .ok()?;
     parse_duration_ms(&String::from_utf8_lossy(&output.stderr))
+}
+
+async fn probe_audio_stream_index(
+    app: &AppHandle,
+    input_path: &Path,
+) -> Result<Option<usize>, ConversionError> {
+    let output = app
+        .shell()
+        .sidecar(FFMPEG_SIDECAR)
+        .map_err(|_| ConversionError::new(ErrorCode::FfmpegUnavailable))?
+        .args([
+            "-hide_banner".into(),
+            "-i".into(),
+            input_path.to_string_lossy().into_owned(),
+        ])
+        .output()
+        .await
+        .map_err(|_| ConversionError::new(ErrorCode::FfmpegStartFailed))?;
+
+    Ok(parse_audio_stream_index(&String::from_utf8_lossy(
+        &output.stderr,
+    )))
+}
+
+fn parse_audio_stream_index(output: &str) -> Option<usize> {
+    output.lines().find_map(|line| {
+        let stream = line.split_once("Stream #0:")?.1;
+        let index_end = stream.find(|ch: char| !ch.is_ascii_digit())?;
+        let index = stream[..index_end].parse().ok()?;
+        let audio = stream[index_end..].split_once("Audio:")?.1.trim();
+        let codec = audio
+            .split(|ch: char| ch == ',' || ch.is_whitespace())
+            .next()?;
+
+        (codec != "none").then_some(index)
+    })
 }
 
 fn parse_duration_ms(output: &str) -> Option<u64> {
@@ -399,5 +482,31 @@ impl Drop for TempFile {
         if !self.keep && self.path.exists() {
             let _ = fs::remove_file(&self.path);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_audio_stream_index;
+
+    #[test]
+    fn skips_audio_streams_without_a_decoder() {
+        let output = "\
+      Stream #0:1: Audio: none, 0 channels
+      Stream #0:2[0x3](und): Audio: aac (LC), 48000 Hz, stereo
+      Stream #0:3[0x4](und): Data: none (mebx), 2 kb/s
+    ";
+
+        assert_eq!(parse_audio_stream_index(output), Some(2));
+    }
+
+    #[test]
+    fn returns_none_when_no_decodable_audio_stream_exists() {
+        let output = "\
+      Stream #0:1: Audio: none, 0 channels
+      Stream #0:2: Data: none
+    ";
+
+        assert_eq!(parse_audio_stream_index(output), None);
     }
 }

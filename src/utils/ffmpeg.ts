@@ -73,13 +73,7 @@ export function buildArgs(
 
   // Rust: output_format.is_audio()
   if (isAudioFormat(outputFormat)) {
-    return buildAudioArgs(
-      inputPath,
-      outputPath,
-      isInputVideo,
-      outputFormat,
-      options,
-    );
+    return buildAudioArgs(inputPath, outputPath, outputFormat, options);
   }
 
   // Rust: output_format == FileFormat::Ico
@@ -223,14 +217,11 @@ function buildDefaultArgs(
 function buildAudioArgs(
   inputPath: string,
   outputPath: string,
-  isInputVideo: boolean,
   outputFormat: AudioFormat,
   options: ConversionOptions,
 ): string[] {
   const args = ["-y", "-i", inputPath];
-  if (isInputVideo) {
-    args.push("-vn");
-  }
+  args.push("-map", "0:a:0", "-dn");
   const audioOptions = options.audio;
 
   switch (outputFormat) {
