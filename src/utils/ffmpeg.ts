@@ -7,7 +7,7 @@ import {
 } from "../formats";
 
 /**
- * Rust の conversion::types::ConversionOptions に対応する型。
+ * Rust の conversion::types::ConversionOptions に対応する型
  */
 export type ConversionOptions = {
   width?: number;
@@ -69,11 +69,6 @@ export function buildArgs(
       outputFormat as VideoFormat,
       options,
     );
-  }
-
-  // Rust: input_format.is_video() && output_format.is_audio()
-  if (isInputVideo && isAudioFormat(outputFormat)) {
-    return buildVideoToAudioArgs(inputPath, outputPath, options);
   }
 
   // Rust: output_format.is_audio()
@@ -226,6 +221,7 @@ function buildAudioArgs(
   options: ConversionOptions,
 ): string[] {
   const args = ["-y", "-i", inputPath];
+  args.push("-map", "0:a:0", "-dn");
   const audioOptions = options.audio;
 
   switch (outputFormat) {
@@ -349,14 +345,6 @@ function buildGifToVideoArgs(
   appendVideoOutputOptions(args, outputFormat);
   args.push(outputPath);
   return args;
-}
-
-function buildVideoToAudioArgs(
-  inputPath: string,
-  outputPath: string,
-  _options: ConversionOptions,
-): string[] {
-  return ["-y", "-i", inputPath, "-vn", outputPath];
 }
 
 function appendVideoOutputOptions(

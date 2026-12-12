@@ -28,6 +28,7 @@ pub fn build_args(
     input_format: FileFormat,
     output_format: FileFormat,
     options: &ConversionOptions,
+    audio_stream_index: Option<usize>,
 ) -> Result<Vec<String>, String> {
     options.validate(output_format)?;
     if (input_format.is_video() || input_format == FileFormat::Gif)
@@ -50,18 +51,16 @@ pub fn build_args(
         )));
     }
 
-    if input_format.is_video() && output_format.is_audio() {
-        return Ok(with_progress(build_video_to_audio_args(
+    // 音声変換（動画からの音声抽出を含む）
+    if output_format.is_audio() {
+        return build_audio_args(
             input_path,
             output_path,
+            output_format,
             options,
-        )));
-    }
-
-    // 音声変換
-    if output_format.is_audio() {
-        return build_audio_args(input_path, output_path, output_format, options)
-            .map(with_progress);
+            audio_stream_index,
+        )
+        .map(with_progress);
     }
 
     // ICOのマルチサイズ処理
@@ -82,8 +81,10 @@ pub fn build_args(
     Ok(with_progress(build_default_args(
         input_path,
         output_path,
+        input_format,
         output_format,
         options,
+        audio_stream_index,
     )))
 }
 
@@ -149,10 +150,22 @@ fn build_ico_multi_size_args(
 fn build_default_args(
     input_path: &Path,
     output_path: &Path,
+    input_format: FileFormat,
     output_format: FileFormat,
     options: &ConversionOptions,
+    audio_stream_index: Option<usize>,
 ) -> Vec<String> {
     let mut args = vec!["-y".into(), "-i".into(), path_to_string(input_path)];
+
+    if input_format.is_video() {
+        args.extend(["-map".into(), "0:v:0?".into()]);
+        if output_format.is_video() {
+            if let Some(index) = audio_stream_index {
+                args.extend(["-map".into(), format!("0:{index}?")]);
+            }
+            args.push("-dn".into());
+        }
+    }
 
     let mut scale_filter = build_scale_filter(
         options.width,
@@ -281,8 +294,16 @@ fn build_audio_args(
     output_path: &Path,
     output_format: FileFormat,
     options: &ConversionOptions,
+    audio_stream_index: Option<usize>,
 ) -> Result<Vec<String>, String> {
     let mut args = vec!["-y".into(), "-i".into(), path_to_string(input_path)];
+    args.extend([
+        "-map".into(),
+        audio_stream_index
+            .map(|index| format!("0:{index}"))
+            .unwrap_or_else(|| "0:a:0".into()),
+    ]);
+    args.push("-dn".into());
 
     let audio_options = options.audio.as_ref();
 
@@ -519,23 +540,6 @@ fn build_gif_to_video_args(
     args
 }
 
-fn build_video_to_audio_args(
-    input_path: &Path,
-    output_path: &Path,
-    _options: &ConversionOptions, // 現時点では不使用だが、将来的にオーディオ変換オプションを追加するため引数として受け取る
-) -> Vec<String> {
-    let mut args = vec![
-        "-y".into(),
-        "-i".into(),
-        path_to_string(input_path),
-        "-vn".into(),
-    ];
-
-    args.push(path_to_string(output_path));
-
-    args
-}
-
 fn append_video_output_options(args: &mut Vec<String>, format: FileFormat) {
     match format {
         FileFormat::Mp4 => {
@@ -634,7 +638,42 @@ fn path_to_string(path: &Path) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{build_scale_filter, crf_to_videotoolbox_quality};
+    use super::{build_args, build_scale_filter, crf_to_videotoolbox_quality};
+    use crate::conversion::types::{ConversionOptions, FileFormat};
+    use std::path::Path;
+
+    #[test]
+    fn audio_output_maps_the_selected_input_stream() {
+        let args = build_args(
+            Path::new("input.mov"),
+            Path::new("output.mp3"),
+            FileFormat::Mov,
+            FileFormat::Mp3,
+            &ConversionOptions::default(),
+            Some(2),
+        )
+        .unwrap();
+
+        assert!(args.windows(2).any(|pair| pair == ["-map", "0:2"]));
+        assert!(args.iter().any(|arg| arg == "-dn"));
+    }
+
+    #[test]
+    fn video_output_maps_video_and_selected_audio_streams() {
+        let args = build_args(
+            Path::new("input.mov"),
+            Path::new("output.mp4"),
+            FileFormat::Mov,
+            FileFormat::Mp4,
+            &ConversionOptions::default(),
+            Some(2),
+        )
+        .unwrap();
+
+        assert!(args.windows(2).any(|pair| pair == ["-map", "0:v:0?"]));
+        assert!(args.windows(2).any(|pair| pair == ["-map", "0:2?"]));
+        assert!(args.iter().any(|arg| arg == "-dn"));
+    }
 
     #[test]
     fn maps_crf_to_videotoolbox_quality() {
