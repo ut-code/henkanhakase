@@ -19,12 +19,14 @@ flowchart TB
     I_RASTER[PNG / JPEG / WebP / GIF / BMP / ICO / AVIF]
     I_HEIC[HEIC]
     I_SVG[SVG]
+    I_PDFIN[PDF]
     I_VIDEO[MP4 / WebM / AVI / MOV]
     I_AUDIO[MP3 / M4A / AAC / WAV / AIFF / FLAC / WMA / OGG / OPUS]
   end
   subgraph CONV[変換方法]
     direction LR
     FFMPEG[同梱 FFmpeg バイナリ]
+    PDFJS["pdf.js<br/>PDF の各ページ → PNG"]
     HEIC["heif-oxide + image<br/>HEIC 専用変換"]
     SVG["resvg + usvg<br/>SVG → PNG"]
     PDF[PNG バイト列 → jsPDF]
@@ -42,6 +44,8 @@ flowchart TB
   I_HEIC -->|PNG / JPEG / WebP| HEIC
   I_HEIC -->|その他の出力: 先に PNG 化| HEIC
   I_SVG --> SVG
+  I_PDFIN -->|指定ページを1枚ずつ| PDFJS
+  PDFJS -->|PNG 中間ファイル| FFMPEG
   SVG -->|PNG 中間ファイル| FFMPEG
   HEIC -->|PNG / JPEG / WebP| O_IMAGE
   HEIC -->|PNG 中間ファイル| FFMPEG
@@ -121,6 +125,8 @@ flowchart TB
 | `src/utils/error.ts`        | Tauriから返されたエラーコードを画面表示用の文章へ変換           |
 | `src/utils/ffmpeg-command.ts` | サイズ調査・サムネイル作成用のFFmpeg引数とPNGサイズ解析       |
 | `src/utils/ffmpeg.ts`       | ブラウザ版FFmpegに渡す変換指示の組み立て                         |
+| `src/utils/pdfConverter.ts` | PNGからPDFの作成(jsPDF)                                         |
+| `src/utils/pdfRenderer.ts`  | PDFのページをPNGに描画(pdf.js、デスクトップ版のみ)、ページ指定の解析 |
 | `src/utils/path.ts`         | ファイルパスから拡張子と入力形式を判定                           |
 | `src/App.css`               | スタイルシート                                                |
 | `src/formats.ts`             | 変換可能なファイル形式、拡張子、MIME typeの定義                 |

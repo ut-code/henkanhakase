@@ -138,6 +138,21 @@ const messages = {
     pdfFitFill: "用紙いっぱいに配置（縦横比を変更）",
     pdfHint:
       "画像1枚につきPDFを1ファイル作成します。余白を除いた領域の中央に配置します。",
+    pdfInputSettings: "PDFの読み込み設定",
+    pdfInputDpi: "解像度",
+    pdfInputDpi72: "72 dpi（画面表示・軽量）",
+    pdfInputDpi150: "150 dpi（標準）",
+    pdfInputDpi300: "300 dpi（印刷向け）",
+    pdfInputDpi600: "600 dpi（高精細）",
+    pdfInputPageRange: "変換するページ",
+    pdfInputPageRangePlaceholder: "空欄ですべて（例: 1-3, 5）",
+    pdfInputPageRangeInvalid:
+      "「1-3, 5」のように数字と - , で指定してください。",
+    pdfInputHint:
+      "1ページにつき画像を1ファイル作成します。ファイル名の末尾にページ番号が付きます。",
+    pdfNoPagesSelected: "指定したページがPDFにありません（全{count}ページ）。",
+    pdfInputDesktopOnly:
+      "{name}: PDFから画像への変換はデスクトップ版のみ対応しています。",
     guideLabel: "変換はかせとは？",
     guideTitle: "ファイル変換、これ一つ",
     guideDescription:
@@ -299,6 +314,21 @@ const messages = {
     pdfFitFill: "Fill page (Stretch to fit)",
     pdfHint:
       "Creates one PDF file per image, centered within the printable area.",
+    pdfInputSettings: "PDF Input",
+    pdfInputDpi: "Resolution",
+    pdfInputDpi72: "72 dpi (Screen, small)",
+    pdfInputDpi150: "150 dpi (Standard)",
+    pdfInputDpi300: "300 dpi (Print)",
+    pdfInputDpi600: "600 dpi (High detail)",
+    pdfInputPageRange: "Pages",
+    pdfInputPageRangePlaceholder: "Blank for all (e.g. 1-3, 5)",
+    pdfInputPageRangeInvalid: "Use numbers with - and , (e.g. 1-3, 5).",
+    pdfInputHint:
+      "Creates one image file per page. The page number is added to the end of each file name.",
+    pdfNoPagesSelected:
+      "None of the selected pages exist in this PDF ({count} pages).",
+    pdfInputDesktopOnly:
+      "{name}: Converting PDF to images is only available in the desktop app.",
     guideLabel: "About Henkan Hakase",
     guideTitle: "All your file conversions in one place.",
     guideDescription:

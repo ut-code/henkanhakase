@@ -28,6 +28,7 @@
     "browser-image-compression": "^2.0.2",
     "heic-to": "^1.6.6",
     "jspdf": "^4.2.1",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "tailwindcss": "^4.3.3"
