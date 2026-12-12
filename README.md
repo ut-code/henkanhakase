@@ -321,6 +321,34 @@ brew install pkg-config cmake nasm
   npx vite preview --port 3000 --outDir dist-web
   ```
 
+- デスクトップ版のMCPサーバー
+
+  MCPクライアントからデスクトップ版の変換機能を使えます。クライアントの
+  MCPサーバー設定で、デスクトップアプリの実行ファイルを`command`に指定し、
+  `--mcp`を引数に渡してください。サーバーはstdioで通信し、GUIは表示しません。
+  クライアントごとにプロセスが起動し、変換にはアプリに同梱したFFmpegを使います。
+
+  macOSの設定例:
+
+  ```json
+  {
+    "mcpServers": {
+      "henkanhakase": {
+        "command": "/Applications/henkanhakase.app/Contents/MacOS/henkanhakase",
+        "args": ["--mcp"]
+      }
+    }
+  }
+  ```
+
+  `command`はインストール先の実行ファイルパスに置き換えてください。MCPツールは
+  `list_supported_formats`(対応形式の一覧)、`probe_media`(画像・動画の幅と高さ)、
+  `convert_file`(ローカルファイルの変換)です。ファイルパスは絶対パスで指定し、
+  出力先に既存ファイルがある場合は上書きしません。SVG入力とPDF出力はフロント
+  エンド側で処理するため、このMCPサーバーでは利用できません。ブラウザ版の
+  ビルドにはMCPサーバーは含まれません。Mac App Store版などサンドボックス下の
+  配布版では、OSのファイルアクセス制限により任意の絶対パスを利用できない場合があります。
+
 - FFmpegのインストール(バイナリファイルを設置するため、インストールしなくてもアプリケーションは動作する)
   - Windowsの場合
 

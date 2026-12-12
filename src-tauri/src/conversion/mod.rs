@@ -17,9 +17,9 @@ use tauri_plugin_shell::ShellExt;
 
 pub use error::{ApiError, ConversionError, ErrorCode};
 use progress::{percentage, ConversionProgress};
-use types::FileFormat;
-
-pub use types::{ConversionRequest, MediaDimensions, MediaProbeRequest};
+pub use types::{
+    ConversionOptions, ConversionRequest, FileFormat, MediaDimensions, MediaProbeRequest,
+};
 
 /// 同梱する FFmpeg の sidecar 名。Linux の .deb では /usr/bin に置かれるため、
 /// ディストリビューションの ffmpeg パッケージとぶつからない名前にする
@@ -160,7 +160,7 @@ pub async fn convert(
     )
     .map_err(|_| ConversionError::new(ErrorCode::InvalidOptions))?;
 
-    println!("FFmpeg command: ffmpeg {}", args.join(" "));
+    eprintln!("FFmpeg command: ffmpeg {}", args.join(" "));
 
     emit_progress(None, "running");
 

@@ -30,7 +30,9 @@ serde_json = "1"
 tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
 tauri-plugin-shell = "2"
-tokio = { version = "1.53.1", features = ["time"] }
+tokio = { version = "1.53.1", features = ["fs", "io-util", "time"] }
+rmcp = { version = "3.12", default-features = false, features = ["macros", "server", "transport-io"] }
+schemars = "1"
 heif-oxide = "0.1"
 # HEIC の出力(heic.rs)でのみ使う。出力形式を増やすときは features も追加する
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
