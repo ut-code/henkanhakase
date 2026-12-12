@@ -54,9 +54,11 @@ export function ResizeOptions({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="text-xs font-semibold text-[#415166]">{t("outputSize")}</span>
+        <span className="text-xs font-semibold text-[var(--color-ink)]">
+          {t("outputSize")}
+        </span>
 
-        <span className="text-[11px] text-[#9aa6b7]">
+        <span className="text-[11px] text-[var(--color-muted)]">
           {isLoading
             ? t("sourceSizeLoading")
             : dimensions
@@ -65,11 +67,13 @@ export function ResizeOptions({
         </span>
       </div>
 
-      {error && <p className="m-0 text-[11px] text-[#d76269]">{error}</p>}
+      {error && (
+        <p className="m-0 text-[11px] text-[var(--color-danger)]">{error}</p>
+      )}
 
       {dimensions && (
         <div className="flex flex-wrap items-end gap-4">
-          <label className="flex min-w-35 flex-col gap-1.5 text-xs font-semibold text-[#415166]">
+          <label className="flex min-w-35 flex-col gap-1.5 text-xs font-semibold text-[var(--color-ink)]">
             {t("width")}
             <input
               type="number"
@@ -81,13 +85,15 @@ export function ResizeOptions({
               onKeyDown={(event) => {
                 if (event.key === "Enter") event.currentTarget.blur();
               }}
-              className="rounded-[9px] border border-[#dfe5ef] bg-white px-3 py-2 text-xs font-normal text-[#40506a] outline-[#6578f7]"
+              className="rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs font-normal text-[var(--color-ink)] outline-none transition hover:border-[var(--color-primary)] focus:border-[var(--color-primary)]"
             />
           </label>
 
-          <span className="pb-2 text-xs text-[#9aa6b7]">×</span>
+          <span className="pb-2 text-xs font-semibold text-[var(--color-muted)]">
+            ×
+          </span>
 
-          <label className="flex min-w-35 flex-col gap-1.5 text-xs font-semibold text-[#415166]">
+          <label className="flex min-w-35 flex-col gap-1.5 text-xs font-semibold text-[var(--color-ink)]">
             {t("height")}
             <input
               type="number"
@@ -99,28 +105,28 @@ export function ResizeOptions({
               onKeyDown={(event) => {
                 if (event.key === "Enter") event.currentTarget.blur();
               }}
-              className="rounded-[9px] border border-[#dfe5ef] bg-white px-3 py-2 text-xs font-normal text-[#40506a] outline-[#6578f7]"
+              className="rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs font-normal text-[var(--color-ink)] outline-none transition hover:border-[var(--color-primary)] focus:border-[var(--color-primary)]"
             />
           </label>
 
-          <label className="flex items-center gap-2 pb-2 text-xs text-[#5b687c]">
+          <label className="flex cursor-pointer items-center gap-2 pb-2 text-xs text-[var(--color-ink)]">
             <input
               type="checkbox"
               checked={aspectRatioLocked}
               onChange={(event) =>
                 onAspectRatioLockedChange(event.target.checked)
               }
-              className="size-4 accent-[#586cec]"
+              className="size-4 cursor-pointer accent-[var(--color-primary)]"
             />
             {t("lockAspect")}
           </label>
 
-          <label className="flex items-center gap-2 pb-2 text-xs text-[#5b687c]">
+          <label className="flex cursor-pointer items-center gap-2 pb-2 text-xs text-[var(--color-ink)]">
             <input
               type="checkbox"
               checked={antiAliasing}
               onChange={(event) => onAntiAliasingChange(event.target.checked)}
-              className="size-4 accent-[#586cec]"
+              className="size-4 cursor-pointer accent-[var(--color-primary)]"
             />
             {t("antiAliasing")}
           </label>

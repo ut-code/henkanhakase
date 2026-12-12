@@ -138,27 +138,33 @@ export function FormatDropdown({
         }}
         className="
           flex
-          w-31.5
+          w-28
           cursor-pointer
           items-center
           justify-between
-          rounded-[9px]
-          border border-[#dfe5ef]
-          bg-white
-          px-3.75
-          py-2.5
-          text-[13px]
-          font-semibold
-          text-[#40506a]
-          outline-[#6578f7]
+          rounded-xl
+          border border-[var(--color-border)]
+          bg-[var(--color-secondary)]
+          px-3
+          py-2
+          text-lg
+          font-bold
+          text-[var(--color-ink)]
+          outline-none
+          transition duration-200
+          hover:border-[var(--color-primary)]
+          hover:bg-white
+          focus:border-[var(--color-primary)]
           disabled:cursor-not-allowed
-          disabled:bg-[#f5f7fa]
-          disabled:text-[#9aa6b7]
+          disabled:border-[var(--color-border)]
+          disabled:bg-[var(--color-secondary)]
+          disabled:text-[var(--color-muted)]
+          disabled:opacity-65
         "
       >
         <span>{value}</span>
         <svg
-          className={`h-3.5 w-3.5 text-[#8491a3] transition-transform duration-200 ${
+          className={`h-4 w-4 shrink-0 text-[var(--color-muted)] transition-transform duration-200 ${
             isOpen ? "rotate-180" : ""
           }`}
           fill="none"
@@ -190,15 +196,15 @@ export function FormatDropdown({
             role="listbox"
             className="
               absolute
-              top-[calc(100%+4px)]
+              top-[calc(100%+6px)]
               left-0
               z-20
-              w-full
-              rounded-[9px]
-              border border-[#dfe5ef]
-              bg-white
-              py-1
-              shadow-[0_4px_12px_rgba(0,0,0,0.08)]
+              min-w-full
+              rounded-xl
+              border border-[var(--color-border)]
+              bg-[var(--color-secondary)]
+              py-1.5
+              shadow-[0_6px_18px_rgb(var(--color-ink-rgb)/0.1)]
             "
           >
             {options.map((item) => (
@@ -212,15 +218,15 @@ export function FormatDropdown({
                   items-center
                   justify-between
                   text-left
-                  text-[13px]
+                  text-sm
                   font-semibold
                   transition-colors
-                  hover:bg-[#f0f4ff]
-                  hover:text-[#596ff1]
+                  hover:bg-white
+                  hover:text-[var(--color-primary)]
                   ${
                     item === value
-                      ? "bg-[#f0f4ff] text-[#596ff1]"
-                      : "text-[#40506a]"
+                      ? "bg-white text-[var(--color-primary)]"
+                      : "text-[var(--color-ink)]"
                   }
                 `}
               >
@@ -233,7 +239,7 @@ export function FormatDropdown({
                     setIsOpen(false);
                     setTooltipFormat(null);
                   }}
-                  className="flex-1 cursor-pointer py-1.75 pl-3.75 text-left outline-none"
+                  className="flex-1 cursor-pointer py-2 pl-3 text-left outline-none"
                 >
                   {item}
                 </button>
@@ -246,7 +252,7 @@ export function FormatDropdown({
                     e.stopPropagation();
                     setTooltipFormat(tooltipFormat === item ? null : item);
                   }}
-                  className="mr-3.75 shrink-0 cursor-pointer p-0.5 outline-none"
+                  className="mr-2.5 shrink-0 cursor-pointer p-0.5 outline-none"
                 >
                   <img
                     src={
@@ -271,15 +277,15 @@ export function FormatDropdown({
                     z-30
                     w-56
                     -translate-y-1/2
-                    rounded-[9px]
-                    border border-[#dfe5ef]
+                    rounded-xl
+                    border border-[var(--color-border)]
                     bg-white
-                    p-2.5
+                    p-3
                     text-[11px]
                     font-normal
                     leading-relaxed
-                    text-[#40506a]
-                    shadow-[0_4px_12px_rgba(0,0,0,0.08)]
+                    text-[var(--color-ink)]
+                    shadow-[0_6px_18px_rgb(var(--color-ink-rgb)/0.1)]
                     ${
                       tooltipFormat === item
                         ? "block"
@@ -287,7 +293,7 @@ export function FormatDropdown({
                     }
                   `}
                 >
-                  <div className="absolute -left-1.25 top-1/2 size-2.5 -translate-y-1/2 rotate-45 border-b border-l border-[#dfe5ef] bg-white" />
+                  <div className="absolute -left-1.25 top-1/2 size-2.5 -translate-y-1/2 rotate-45 border-b border-l border-[var(--color-border)] bg-white" />
                   {formatExplanations[item][locale]}
                 </div>
               </div>

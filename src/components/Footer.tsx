@@ -42,7 +42,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="mt-auto bg-[#586cec] px-6 py-12 text-white">
+    <footer className="mt-auto bg-[var(--color-primary)] px-6 py-12 text-white">
       <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-10 md:grid-cols-3 md:gap-12">
         <div className="flex flex-col items-center text-center md:items-start md:text-left">
           <div className="flex items-center">
@@ -52,7 +52,7 @@ export default function Footer() {
               aria-hidden="true"
               className="mb-4 size-16 brightness-0 invert"
             />
-            <span className="ml-2 text-2xl font-bold tracking-tight">
+            <span className="ml-2 font-['Plus_Jakarta_Sans','Noto_Sans_JP',sans-serif] text-2xl font-bold tracking-tight">
               {t("appName")}
             </span>
           </div>
@@ -63,7 +63,7 @@ export default function Footer() {
             href="https://github.com/ut-code/henkanhakase"
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-3 text-sm text-white"
+            className="mt-3 inline-flex items-center text-sm text-white hover:underline"
           >
             <img
               src="github-logo.png"
@@ -72,7 +72,9 @@ export default function Footer() {
             />
             <span className="ml-2">ut-code/henkanhakase</span>
           </a>
-          <p className="mt-2 text-xs text-white">Copyright © 2026 ut.code();</p>
+          <p className="mt-2 text-xs text-white/85">
+            Copyright © 2026 ut.code();
+          </p>
         </div>
 
         <div className="text-center text-sm md:text-left">
@@ -125,6 +127,7 @@ export default function Footer() {
               href="https://utcode.net/"
               target="_blank"
               rel="noopener noreferrer"
+              className="text-white hover:underline"
             >
               {t("website")}
             </a>
@@ -132,12 +135,14 @@ export default function Footer() {
               href="https://x.com/utokyo_code"
               target="_blank"
               rel="noopener noreferrer"
+              className="text-white hover:underline"
             >
               {t("x")}
             </a>
           </div>
         </div>
       </div>
+
       {license && licenseText !== null && (
         <LicenseViewer
           title={license.title}

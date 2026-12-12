@@ -38,11 +38,11 @@ export function MediaModal({
   const modalTitle = title || t("preview");
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 backdrop-blur-xs animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-xs animate-in fade-in duration-200">
       <button
         type="button"
         aria-label={t("closeModal")}
-        className="absolute inset-0 size-full cursor-default border-none bg-black/70 p-0"
+        className="absolute inset-0 size-full cursor-default border-none bg-[var(--color-ink)]/55 p-0"
         onClick={onClose}
       />
 
@@ -52,17 +52,17 @@ export function MediaModal({
         aria-modal="true"
         aria-label={modalTitle}
         tabIndex={-1}
-        className="relative z-10 flex max-h-[90vh] max-w-[90vw] w-fit min-w-[320px] mx-auto flex-col overflow-hidden rounded-2xl bg-white p-4 shadow-2xl"
+        className="relative z-10 mx-auto flex h-[min(800px,88vh)] w-[min(1040px,92vw)] flex-col overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white p-4 shadow-2xl"
       >
         {/* Header */}
-        <div className="mb-3 flex items-center justify-between border-b border-[#edf0f5] pb-2 shrink-0">
-          <span className="truncate text-sm font-bold text-[#26354a]">
+        <div className="mb-3 flex shrink-0 items-center justify-between gap-4 border-b border-[var(--color-border)] pb-2.5">
+          <span className="truncate text-sm font-bold text-[var(--color-ink)]">
             {modalTitle}
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="grid size-7 place-items-center rounded-full bg-[#f0f3f7] text-sm text-[#657184] transition hover:bg-[#d76269] hover:text-white"
+            className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-full bg-[var(--color-secondary)] text-sm text-[var(--color-ink)] transition hover:bg-[var(--color-danger)] hover:text-white"
             title={t("closeTooltip")}
           >
             ✕
@@ -70,8 +70,10 @@ export function MediaModal({
         </div>
 
         {/* Media Preview Area */}
-        <div className="relative flex max-h-[calc(90vh-80px)] min-h-50 w-full items-center justify-center overflow-auto rounded-xl bg-[radial-gradient(#e1e7f0_1px,transparent_1px)] bg-size-[12px_12px] bg-[#f8fafc] p-2 [&_img]:max-h-[calc(96vh-100px)] [&_img]:w-auto [&_img]:object-contain [&_video]:max-h-[calc(96vh-100px)] [&_video]:w-auto">
-          <MediaPreview path={path} format={format} />
+        <div className="flex min-h-0 flex-1 items-center justify-center rounded-xl bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-size-[12px_12px] bg-[var(--color-secondary)] p-4">
+          <div className="relative size-full">
+            <MediaPreview path={path} format={format} />
+          </div>
         </div>
       </div>
     </div>

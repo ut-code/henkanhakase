@@ -144,7 +144,6 @@ export function MediaPreview({ path, format }: MediaPreviewProps) {
               className="absolute inset-0 size-full object-contain"
             />
           )}
-          <div className="absolute inset-0 bg-white/60" />
         </>
       )}
     </div>

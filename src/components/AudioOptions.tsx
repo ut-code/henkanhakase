@@ -31,7 +31,7 @@ export function AudioOptions({ format, options, onChange }: AudioOptionsProps) {
         <div className="flex min-w-55 flex-1 max-w-sm flex-col gap-1.5">
           <label
             htmlFor="audio-sample-rate"
-            className="text-xs font-semibold text-[#415166]"
+            className="text-xs font-semibold text-[var(--color-ink)]"
           >
             {t("sampleRate")}
           </label>
@@ -39,7 +39,7 @@ export function AudioOptions({ format, options, onChange }: AudioOptionsProps) {
             id="audio-sample-rate"
             value={options.sampleRate}
             onChange={(e) => update("sampleRate", Number(e.target.value))}
-            className="rounded-[9px] border border-[#dfe5ef] bg-white px-3 py-2 text-xs text-[#40506a] outline-[#6578f7]"
+            className="cursor-pointer rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs text-[var(--color-ink)] outline-none transition hover:border-[var(--color-primary)] focus:border-[var(--color-primary)]"
           >
             <option value={0}>{t("auto")}</option>
             <option value={22050}>22.05 kHz</option>
@@ -52,7 +52,7 @@ export function AudioOptions({ format, options, onChange }: AudioOptionsProps) {
         <div className="flex min-w-55 flex-1 max-w-sm flex-col gap-1.5">
           <label
             htmlFor="audio-channels"
-            className="text-xs font-semibold text-[#415166]"
+            className="text-xs font-semibold text-[var(--color-ink)]"
           >
             {t("channels")}
           </label>
@@ -60,7 +60,7 @@ export function AudioOptions({ format, options, onChange }: AudioOptionsProps) {
             id="audio-channels"
             value={options.channels}
             onChange={(e) => update("channels", Number(e.target.value))}
-            className="rounded-[9px] border border-[#dfe5ef] bg-white px-3 py-2 text-xs text-[#40506a] outline-[#6578f7]"
+            className="cursor-pointer rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs text-[var(--color-ink)] outline-none transition hover:border-[var(--color-primary)] focus:border-[var(--color-primary)]"
           >
             <option value={0}>{t("auto")}</option>
             <option value={1}>{t("mono", { value: 1 })}</option>
@@ -69,7 +69,7 @@ export function AudioOptions({ format, options, onChange }: AudioOptionsProps) {
         </div>
       </div>
 
-      <div className="h-px w-full bg-[#edf0f5]" />
+      <div className="h-px w-full bg-[var(--color-border)]" />
 
       {/* フォーマット特有のオプション */}
       <div className="flex flex-wrap items-center gap-6">
@@ -77,7 +77,7 @@ export function AudioOptions({ format, options, onChange }: AudioOptionsProps) {
           <div className="flex min-w-55 flex-1 max-w-sm flex-col gap-1.5">
             <label
               htmlFor="audio-bit-depth"
-              className="text-xs font-semibold text-[#415166]"
+              className="text-xs font-semibold text-[var(--color-ink)]"
             >
               {t("bitDepth")}
             </label>
@@ -87,10 +87,12 @@ export function AudioOptions({ format, options, onChange }: AudioOptionsProps) {
               onChange={(e) =>
                 update("pcmBitDepth", Number(e.target.value) as 16 | 24 | 32)
               }
-              className="rounded-[9px] border border-[#dfe5ef] bg-white px-3 py-2 text-xs text-[#40506a] outline-[#6578f7]"
+              className="cursor-pointer rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs text-[var(--color-ink)] outline-none transition hover:border-[var(--color-primary)] focus:border-[var(--color-primary)]"
             >
               <option value={16}>{t("cdStandard")}</option>
-              <option value={24}>{t("rangeHighQuality", { value: "24 bit" })}</option>
+              <option value={24}>
+                {t("rangeHighQuality", { value: "24 bit" })}
+              </option>
               <option value={32}>32 bit (Float)</option>
             </select>
           </div>
@@ -101,11 +103,11 @@ export function AudioOptions({ format, options, onChange }: AudioOptionsProps) {
             <div className="flex items-center justify-between text-xs">
               <label
                 htmlFor="flac-compression"
-                className="font-semibold text-[#415166]"
+                className="font-semibold text-[var(--color-ink)]"
               >
                 {t("flacCompression")}
               </label>
-              <span className="rounded bg-[#eef1ff] px-2 py-0.5 font-['Plus_Jakarta_Sans',sans-serif] text-xs font-bold text-[#586cec]">
+              <span className="rounded-md border border-[var(--color-border)] bg-white px-2 py-0.5 font-['Plus_Jakarta_Sans',sans-serif] text-xs font-bold text-[var(--color-primary)]">
                 {options.flacCompressionLevel}
               </span>
             </div>
@@ -121,9 +123,9 @@ export function AudioOptions({ format, options, onChange }: AudioOptionsProps) {
                   Number.parseInt(e.target.value, 10),
                 )
               }
-              className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#e3e8f1] accent-[#586cec]"
+              className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[var(--color-border)] accent-[var(--color-primary)]"
             />
-            <div className="flex justify-between text-[10px] text-[#9aa6b7]">
+            <div className="flex justify-between text-[10px] text-[var(--color-muted)]">
               <span>{t("fast")}</span>
               <span>{t("highCompression12")}</span>
             </div>
@@ -135,11 +137,11 @@ export function AudioOptions({ format, options, onChange }: AudioOptionsProps) {
             <div className="flex items-center justify-between text-xs">
               <label
                 htmlFor="vorbis-quality"
-                className="font-semibold text-[#415166]"
+                className="font-semibold text-[var(--color-ink)]"
               >
                 {t("vorbisQuality")}
               </label>
-              <span className="rounded bg-[#eef1ff] px-2 py-0.5 font-['Plus_Jakarta_Sans',sans-serif] text-xs font-bold text-[#586cec]">
+              <span className="rounded-md border border-[var(--color-border)] bg-white px-2 py-0.5 font-['Plus_Jakarta_Sans',sans-serif] text-xs font-bold text-[var(--color-primary)]">
                 {options.vorbisQuality}
               </span>
             </div>
@@ -153,9 +155,9 @@ export function AudioOptions({ format, options, onChange }: AudioOptionsProps) {
               onChange={(e) =>
                 update("vorbisQuality", Number.parseInt(e.target.value, 10))
               }
-              className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#e3e8f1] accent-[#586cec]"
+              className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[var(--color-border)] accent-[var(--color-primary)]"
             />
-            <div className="flex justify-between text-[10px] text-[#9aa6b7]">
+            <div className="flex justify-between text-[10px] text-[var(--color-muted)]">
               <span>{t("rangeLowQuality", { value: -1 })}</span>
               <span>{t("rangeHighQuality", { value: 10 })}</span>
             </div>
@@ -166,7 +168,7 @@ export function AudioOptions({ format, options, onChange }: AudioOptionsProps) {
           <div className="flex min-w-55 flex-1 max-w-sm flex-col gap-1.5">
             <label
               htmlFor="audio-bitrate"
-              className="text-xs font-semibold text-[#415166]"
+              className="text-xs font-semibold text-[var(--color-ink)]"
             >
               {t("bitrate")}
             </label>
@@ -176,7 +178,7 @@ export function AudioOptions({ format, options, onChange }: AudioOptionsProps) {
               onChange={(e) =>
                 update("bitrate", e.target.value as AudioBitrate)
               }
-              className="rounded-[9px] border border-[#dfe5ef] bg-white px-3 py-2 text-xs text-[#40506a] outline-[#6578f7]"
+              className="cursor-pointer rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs text-[var(--color-ink)] outline-none transition hover:border-[var(--color-primary)] focus:border-[var(--color-primary)]"
             >
               <option value="64k">64 kbps ({t("voiceLight")})</option>
               <option value="96k">96 kbps</option>
@@ -186,7 +188,7 @@ export function AudioOptions({ format, options, onChange }: AudioOptionsProps) {
               <option value="256k">256 kbps</option>
               <option value="320k">320 kbps ({t("bestQuality")})</option>
             </select>
-            <span className="text-[10px] text-[#9aa6b7]">
+            <span className="text-[10px] text-[var(--color-muted)]">
               {t("bitrateHint")}
             </span>
           </div>
