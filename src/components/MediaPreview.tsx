@@ -9,6 +9,23 @@ import {
   VIDEO_FORMATS,
   type VideoFormat,
 } from "../formats.ts";
+import { openPdfDocument, renderPdfPageToPng } from "../utils/pdfRenderer.ts";
+
+// PDF のサムネイルは1ページ目をこの解像度で描画する
+const PDF_THUMBNAIL_DPI = 96;
+
+async function renderPdfThumbnail(path: string): Promise<Blob> {
+  const bytes = isTauri()
+    ? await readFile(path)
+    : new Uint8Array(await (await fetch(path)).arrayBuffer());
+  const pdf = await openPdfDocument(bytes);
+  try {
+    const page = await renderPdfPageToPng(pdf.doc, 1, PDF_THUMBNAIL_DPI);
+    return new Blob([page.bytes as BlobPart], { type: "image/png" });
+  } finally {
+    void pdf.destroy();
+  }
+}
 
 type MediaPreviewProps = {
   path: string | null;
@@ -50,7 +67,13 @@ export function MediaPreview({ path, format }: MediaPreviewProps) {
       setThumbnailUrl(objectUrl);
     };
 
-    if (!isTauri()) {
+    if (format === "PDF") {
+      renderPdfThumbnail(path)
+        .then((blob) => show(blob))
+        .catch((error) => {
+          console.error("PDFのプレビューの生成に失敗しました:", error);
+        });
+    } else if (!isTauri()) {
       if (format === "GIF" || IMAGE_FORMATS.includes(format as ImageFormat)) {
         setThumbnailUrl(path);
       } else if (VIDEO_FORMATS.includes(format as VideoFormat)) {

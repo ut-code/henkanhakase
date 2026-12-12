@@ -1,11 +1,17 @@
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import license, { type Dependency } from "rollup-plugin-license";
 import spdxSatisfies from "spdx-satisfies";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import wasm from "vite-plugin-wasm";
 
 const host = process.env.TAURI_DEV_HOST;
@@ -129,6 +135,39 @@ SOFTWARE.
   return null;
 }
 
+// pdf.js が実行時に読み込む補助ファイルを pdfjs/ 以下に出力する(src/utils/pdfRenderer.ts)。
+// 開発時は node_modules から直接配信されるのでビルド時のみ。
+// - cmaps: 埋め込みのない日本語フォントなどの文字対応表
+// - wasm:  スキャンPDFで使われる JBIG2 / JPEG2000 画像のデコーダーと色管理
+// - iccs:  CMYK 変換用の ICC プロファイル
+// standard_fonts は GPL 系の Liberation フォントを含むため同梱せず、システムフォントで代替する。
+// wasm の QuickJS は PDF 内 JavaScript 用で使わないため除外する。
+function pdfjsAssets(): Plugin {
+  const directories: Array<[string, (name: string) => boolean]> = [
+    ["cmaps", () => true],
+    ["wasm", (name) => !/quickjs/i.test(name)],
+    ["iccs", () => true],
+  ];
+
+  return {
+    name: "pdfjs-assets",
+    apply: "build",
+    generateBundle() {
+      for (const [directory, include] of directories) {
+        const source = resolve(__dirname, "node_modules/pdfjs-dist", directory);
+        for (const name of readdirSync(source)) {
+          if (!include(name)) continue;
+          this.emitFile({
+            type: "asset",
+            fileName: `pdfjs/${directory}/${name}`,
+            source: readFileSync(resolve(source, name)),
+          });
+        }
+      }
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig(async ({ mode }) => {
   const isBrowserBuild = mode === "browser";
@@ -163,6 +202,7 @@ export default defineConfig(async ({ mode }) => {
       react(),
       wasm(),
       tailwindcss(),
+      pdfjsAssets(),
 
       // ビルド時にバンドルされたライブラリのライセンス一覧を書き出す。
       {

@@ -25,6 +25,7 @@ import { ImageOptions } from "./components/ImageOptions";
 import { MediaModal } from "./components/MediaModal";
 import { MediaPreview } from "./components/MediaPreview";
 import { PdfOptions } from "./components/PdfOptions";
+import { PdfToImageOptions } from "./components/PdfToImageOptions";
 import { PrivacyPolicy } from "./components/PrivacyPolicy";
 import { ResizeOptions } from "./components/ResizeOptions";
 import { TermsOfService } from "./components/TermsOfService";
@@ -60,6 +61,14 @@ import {
   type PdfConversionOptions,
 } from "./utils/pdfConverter.ts";
 import {
+  getPdfPageDimensions,
+  isValidPageRange,
+  openPdfDocument,
+  type PdfToImageOptions as PdfToImageOptionsValue,
+  parsePageRange,
+  renderPdfPageToPng,
+} from "./utils/pdfRenderer.ts";
+import {
   convertSvgToPngTempFile,
   parseSvgDimensions,
 } from "./utils/svgConverter.ts";
@@ -79,6 +88,12 @@ interface ConvertedResultItem {
   convertedFileName: string | null;
   convertedFileFormat: Format | null;
   error: string | null;
+}
+
+async function readSourceBytes(file: SourceFileItem): Promise<Uint8Array> {
+  return file.file
+    ? new Uint8Array(await file.file.arrayBuffer())
+    : await readFile(file.path);
 }
 
 // URL のハッシュで利用規約・プライバシーポリシーのページを直接開けるようにする。
@@ -171,6 +186,12 @@ function App() {
     marginMm: 10,
     fitMode: "contain",
   });
+  const [pdfInputOptions, setPdfInputOptions] =
+    useState<PdfToImageOptionsValue>({ dpi: 150, pageRange: "" });
+  // useCallback の依存を増やさずにサイズ計測で最新の解像度を使うため
+  const pdfInputDpiRef = useRef(pdfInputOptions.dpi);
+  pdfInputDpiRef.current = pdfInputOptions.dpi;
+  const cancelRequestedRef = useRef(false);
   const [icoSizes, setIcoSizes] = useState<number[]>([64, 256]);
   const [icoFitMode, setIcoFitMode] = useState<"pad" | "square">("pad");
   const [videoCrf, setVideoCrf] = useState<number>(23);
@@ -188,6 +209,11 @@ function App() {
     });
 
   const isVideoOutput = VIDEO_FORMATS.includes(convertedFormat as VideoFormat);
+  const hasPdfSource = sourceFiles.some((file) => file.format === "PDF");
+  const allSourcesArePdf =
+    sourceFiles.length > 0 && sourceFiles.every((f) => f.format === "PDF");
+  const pdfPageRangeInvalid =
+    hasPdfSource && !isValidPageRange(pdfInputOptions.pageRange);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const appendFileSelectionRef = useRef(false);
 
@@ -229,6 +255,7 @@ function App() {
     bmpBitDepth,
     bmpCompression,
     pdfOptions,
+    pdfInput: hasPdfSource ? pdfInputOptions : null,
     icoSizes,
     icoFitMode,
     videoCrf,
@@ -248,6 +275,11 @@ function App() {
     const getAvailableFormats = (file: SourceFileItem): Format[] => {
       if (file.format === "HEIC") {
         return [...IMAGE_FORMATS.filter((f) => !["HEIC", "SVG"].includes(f))];
+      } else if (file.format === "PDF") {
+        // PDF はページごとに画像へ書き出す
+        return [
+          ...IMAGE_FORMATS.filter((f) => !["HEIC", "SVG", "PDF"].includes(f)),
+        ];
       } else if (file.format === "GIF") {
         return [
           ...IMAGE_FORMATS.filter((f) => !["HEIC", "ICO", "SVG"].includes(f)),
@@ -310,6 +342,18 @@ function App() {
           ? await file.file.text()
           : await readTextFile(file.path);
         dimensions = parseSvgDimensions(svgText);
+      } else if (file.format === "PDF") {
+        // 1ページ目を現在の解像度で描画したときのサイズ
+        const pdf = await openPdfDocument(await readSourceBytes(file));
+        try {
+          dimensions = await getPdfPageDimensions(
+            pdf.doc,
+            1,
+            pdfInputDpiRef.current,
+          );
+        } finally {
+          void pdf.destroy();
+        }
       } else if (file.file) {
         dimensions = await probeDimensions(file.file, file.format);
       } else {
@@ -362,6 +406,13 @@ function App() {
               formats: SUPPORTED_FORMATS.join(", "),
             }),
           );
+          continue;
+        }
+
+        // ブラウザ版の FFmpeg(WASM)では PDF から描画したページの変換が
+        // メモリエラーで失敗するため、PDF 入力はデスクトップ版のみ対応する。
+        if (detectedFormat === "PDF" && !isTauri()) {
+          errors.push(t("pdfInputDesktopOnly", { name: fileName }));
           continue;
         }
 
@@ -500,10 +551,15 @@ function App() {
 
   const buildConversionOptions = (
     targetFileDimensions?: MediaDimensions | null,
+    skipResize = false,
   ) => {
     let resizeOptions = {};
 
-    if (!isAudioFormat(convertedFormat) && convertedFormat !== "ICO") {
+    if (
+      !skipResize &&
+      !isAudioFormat(convertedFormat) &&
+      convertedFormat !== "ICO"
+    ) {
       if (resizeMode === "uniform" && mediaDimensions) {
         resizeOptions = {
           width: resizeWidth,
@@ -664,6 +720,8 @@ function App() {
   };
 
   const cancelConversion = async () => {
+    // 残りのファイル・ページも処理しない
+    cancelRequestedRef.current = true;
     try {
       if (isTauri()) {
         await invoke("cancel_conversion");
@@ -676,9 +734,118 @@ function App() {
     }
   };
 
+  // 同じ名前の出力が重ならないよう、元ファイル名ごとに連番を振る
+  const nextOutputSequence = (stem: string) => {
+    const sequence = (outputConversionSequences.current.get(stem) ?? 0) + 1;
+    outputConversionSequences.current.set(stem, sequence);
+    return sequence;
+  };
+
+  // PDF から描画した PNG を、SVG と同じく一時ファイル経由で出力形式へ変換する。
+  // PDF 入力はデスクトップ版のみ対応(processSelectedFiles を参照)。
+  const convertRenderedPng = async (
+    rendered: { bytes: Uint8Array; width: number; height: number },
+    stem: string,
+  ): Promise<string> => {
+    // PDF のページサイズは解像度設定で決めるので、ユーザーのリサイズ設定は使わず、
+    // 通常の画像変換と同じく描画したサイズをそのまま指定する。
+    const options =
+      convertedFormat === "ICO"
+        ? buildConversionOptions(null, true)
+        : {
+            ...buildConversionOptions(null, true),
+            width: rendered.width,
+            height: rendered.height,
+            antiAliasing: true,
+          };
+
+    const tempPngPath = await invoke<string>("create_temp_file_path", {
+      extension: "png",
+    });
+    try {
+      await writeFile(tempPngPath, rendered.bytes);
+      return await invoke<string>("convert_file", {
+        request: {
+          inputPath: tempPngPath,
+          stem,
+          conversionId: crypto.randomUUID(),
+          inputFormat: "png",
+          outputFormat: formatToExtension(convertedFormat),
+          options,
+        },
+      });
+    } finally {
+      invoke("cleanup_temp_file", { path: tempPngPath }).catch(console.error);
+    }
+  };
+
+  // PDF の各ページを1枚ずつ画像にして結果へ追加する
+  const convertPdfSource = async (
+    file: SourceFileItem,
+    results: ConvertedResultItem[],
+  ) => {
+    const stem = file.name.replace(/\.[^.]+$/, "");
+    const extension = formatToExtension(convertedFormat);
+    const pdf = await openPdfDocument(await readSourceBytes(file));
+    const { doc } = pdf;
+
+    try {
+      const pages = parsePageRange(pdfInputOptions.pageRange, doc.numPages);
+      if (!pages || pages.length === 0) {
+        throw new Error(t("pdfNoPagesSelected", { count: doc.numPages }));
+      }
+
+      const sequence = nextOutputSequence(stem);
+      // ファイル名順に並ぶよう、ページ番号の桁をそろえる
+      const digits = String(doc.numPages).length;
+
+      for (const [index, pageNumber] of pages.entries()) {
+        if (cancelRequestedRef.current) break;
+        setConversionProgress(Math.round((index / pages.length) * 100));
+
+        const pageLabel = String(pageNumber).padStart(digits, "0");
+        const pageStem = `${stem}_${sequence}_p${pageLabel}`;
+        const id = `${file.id}-p${pageNumber}`;
+        const sourceName = `${file.name} (p.${pageNumber})`;
+
+        try {
+          const rendered = await renderPdfPageToPng(
+            doc,
+            pageNumber,
+            pdfInputOptions.dpi,
+          );
+          const outputPath = await convertRenderedPng(rendered, pageStem);
+          results.push({
+            id,
+            sourceName,
+            convertedFilePath: outputPath,
+            convertedFileName: `${pageStem}.${extension}`,
+            convertedFileFormat: convertedFormat,
+            error: null,
+          });
+        } catch (err) {
+          // 1ページの失敗で残りのページを止めない
+          results.push({
+            id,
+            sourceName,
+            convertedFilePath: null,
+            convertedFileName: null,
+            convertedFileFormat: null,
+            error: apiErrorMessage(err, t),
+          });
+        }
+      }
+    } finally {
+      void pdf.destroy();
+    }
+  };
+
   // 複数ファイルを一括で順次変換する処理
   const convertFiles = async () => {
-    if (sourceFiles.length === 0 || isMixedMediaType) return;
+    if (sourceFiles.length === 0 || isMixedMediaType || pdfPageRangeInvalid)
+      return;
+
+    cancelRequestedRef.current = false;
 
     const settingsKeyAtConversion = conversionSettingsKey;
     setIsConverting(true);
@@ -692,9 +859,16 @@ function App() {
     const newResults: ConvertedResultItem[] = [];
 
     for (const file of sourceFiles) {
+      if (cancelRequestedRef.current) break;
       let tempPngPathToCleanup: string | null = null;
       let tempPdfPathToCleanup: string | null = null;
       try {
+        if (file.format === "PDF") {
+          activeConversionId.current = null;
+          await convertPdfSource(file, newResults);
+          continue;
+        }
+
         const conversionId = crypto.randomUUID();
         activeConversionId.current = conversionId;
         setConversionProgress(null);
@@ -825,10 +999,7 @@ function App() {
             );
           }
 
-          const sequenceKey = stem;
-          const sequence =
-            (outputConversionSequences.current.get(sequenceKey) ?? 0) + 1;
-          outputConversionSequences.current.set(sequenceKey, sequence);
+          const sequence = nextOutputSequence(stem);
 
           newResults.push({
             id: file.id,
@@ -882,10 +1053,7 @@ function App() {
           );
         }
 
-        const sequenceKey = stem;
-        const sequence =
-          (outputConversionSequences.current.get(sequenceKey) ?? 0) + 1;
-        outputConversionSequences.current.set(sequenceKey, sequence);
+        const sequence = nextOutputSequence(stem);
         const outputName = `${stem}_${sequence}.${extension}`;
 
         newResults.push({
@@ -1454,7 +1622,11 @@ function App() {
                 disabled:transform-none
               "
               onClick={convertFiles}
-              disabled={sourceFiles.length === 0 || isMixedMediaType}
+              disabled={
+                sourceFiles.length === 0 ||
+                isMixedMediaType ||
+                pdfPageRangeInvalid
+              }
             >
               {conversionSettingsChanged
                 ? t("reconvertChanged")
@@ -1648,7 +1820,18 @@ function App() {
           <div className="px-6 py-5">
             {sourceFiles.length > 0 && !isAudioFormat(convertedFormat) ? (
               <div className="flex flex-col gap-5">
+                {hasPdfSource && convertedFormat !== "PDF" && (
+                  <>
+                    <PdfToImageOptions
+                      options={pdfInputOptions}
+                      onChange={setPdfInputOptions}
+                    />
+                    <div className="h-px w-full bg-[var(--color-border)]" />
+                  </>
+                )}
+
                 {sourceFiles.length > 1 &&
+                  !allSourcesArePdf &&
                   convertedFormat !== "ICO" &&
                   convertedFormat !== "PDF" && (
                     <div className="flex flex-col gap-1.5 rounded-lg bg-white/80 p-3">
@@ -1683,8 +1866,10 @@ function App() {
                   )}
 
                 {/* ICO以外で「単一ファイル」または「最初のファイルの縦横比に固定」が選ばれている場合のみ標準リサイズオプションを表示 */}
+                {/* PDF のみの場合は解像度設定でサイズを決める */}
                 {convertedFormat !== "ICO" &&
                   convertedFormat !== "PDF" &&
+                  !allSourcesArePdf &&
                   (sourceFiles.length <= 1 || resizeMode === "uniform") && (
                     <ResizeOptions
                       dimensions={mediaDimensions}
@@ -1701,9 +1886,11 @@ function App() {
                     />
                   )}
 
-                {convertedFormat !== "ICO" && convertedFormat !== "PDF" && (
-                  <div className="h-px w-full bg-[var(--color-border)]" />
-                )}
+                {convertedFormat !== "ICO" &&
+                  convertedFormat !== "PDF" &&
+                  !allSourcesArePdf && (
+                    <div className="h-px w-full bg-[var(--color-border)]" />
+                  )}
 
                 {convertedFormat === "PDF" ? (
                   <PdfOptions options={pdfOptions} onChange={setPdfOptions} />
