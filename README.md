@@ -349,6 +349,39 @@ brew install pkg-config cmake nasm
   ビルドにはMCPサーバーは含まれません。Mac App Store版などサンドボックス下の
   配布版では、OSのファイルアクセス制限により任意の絶対パスを利用できない場合があります。
 
+  Streamable HTTPを使うローカルMCPサーバーとして起動する場合は、
+  実行ファイルに`--mcp-http`を渡してください。サーバーは`127.0.0.1:8000/mcp`で
+  待ち受けます。
+
+  ```json
+  {
+    "mcpServers": {
+      "henkanhakase": {
+        "url": "http://127.0.0.1:8000/mcp"
+      }
+    }
+  }
+  ```
+
+  ChatGPTに添付した画像を変換するCloudflare Workers版も用意しています。こちらは
+  ローカルファイルへアクセスせず、ChatGPT内のMCP App UIで既存のブラウザ版変換処理を
+  実行します。変換後の画像はChatGPTのファイルライブラリに保存され、UIからダウンロード
+  できます。ファイル連携にChatGPT固有APIを使うため、ほかのMCPクライアントでは同じ
+  動作になりません。
+
+  ```sh
+  npm ci
+  cd mcp-cloudflare
+  npm ci
+  npm run deploy
+  ```
+
+  デプロイ後、ChatGPTのカスタムMCPサーバーに`https://<worker-name>.<account>.workers.dev/mcp`
+  を認証なしで登録してください。画像の取得・変換はChatGPT側のブラウザ内で行われ、
+  変換後の画像はChatGPTファイルとして登録されます。カスタムMCP接続は、OpenAIの現行案内
+  ではBusiness/Enterprise/EduのChatGPT webで利用できます。アカウントやWorkspaceの権限も
+  必要です ([OpenAIの接続案内](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt))。
+
 - FFmpegのインストール(バイナリファイルを設置するため、インストールしなくてもアプリケーションは動作する)
   - Windowsの場合
 

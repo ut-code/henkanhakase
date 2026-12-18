@@ -86,7 +86,8 @@ fn cleanup_temp_file(path: String) {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let mcp_mode = std::env::args().any(|arg| arg == "--mcp");
-    if !mcp_mode {
+    let mcp_http_mode = std::env::args().any(|arg| arg == "--mcp-http");
+    if !mcp_mode && !mcp_http_mode {
         // アプリ起動時に前回の古い一時ディレクトリを初期化・全削除
         conversion::cleanup_temp_dir();
     }
@@ -98,7 +99,34 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .setup(move |app| {
-            if mcp_mode {
+            if mcp_http_mode {
+                let app_handle = app.handle().clone();
+                tauri::async_runtime::spawn(async move {
+                    use rmcp::transport::streamable_http_server::{
+                        session::local::LocalSessionManager, StreamableHttpService,
+                    };
+
+                    let server_app_handle = app_handle.clone();
+                    let service = StreamableHttpService::new(
+                        move || Ok(mcp::DesktopMcpServer::new(server_app_handle.clone())),
+                        LocalSessionManager::default().into(),
+                        Default::default(),
+                    );
+                    let router = axum::Router::new().route_service("/mcp", service);
+                    let listener = match tokio::net::TcpListener::bind("127.0.0.1:8000").await {
+                        Ok(listener) => listener,
+                        Err(error) => {
+                            eprintln!("Failed to bind MCP HTTP server: {error}");
+                            app_handle.exit(1);
+                            return;
+                        }
+                    };
+                    if let Err(error) = axum::serve(listener, router).await {
+                        eprintln!("MCP HTTP server stopped with an error: {error}");
+                        app_handle.exit(1);
+                    }
+                });
+            } else if mcp_mode {
                 let server = mcp::DesktopMcpServer::new(app.handle().clone());
                 let app_handle = app.handle().clone();
                 tauri::async_runtime::spawn(async move {
@@ -132,7 +160,7 @@ pub fn run() {
         ])
         // ウィンドウイベントの監視を追加（アプリ終了時に一時ディレクトリごと削除）
         .on_window_event(move |_window, event| {
-            if !mcp_mode && matches!(event, WindowEvent::CloseRequested { .. }) {
+            if !mcp_mode && !mcp_http_mode && matches!(event, WindowEvent::CloseRequested { .. }) {
                 conversion::cleanup_temp_dir();
             }
         })

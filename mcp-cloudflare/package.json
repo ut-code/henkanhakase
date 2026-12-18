@@ -1,0 +1,21 @@
+{
+  "name": "henkanhakase-mcp-cloudflare",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:widget": "vite build --config vite.config.ts",
+    "dev": "npm run build:widget && wrangler dev",
+    "deploy": "npm run build:widget && tsc --noEmit && wrangler deploy",
+    "typecheck": "npm run build:widget && tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
+    "@modelcontextprotocol/server": "^2.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "vite": "^7.0.4",
+    "wrangler": "^4.151.3"
+  }
+}

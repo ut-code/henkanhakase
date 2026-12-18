@@ -29,3 +29,11 @@ tsconfig.node.tsbuildinfo
 .agents/*
 # npm run build で自動生成される
 src-tauri/licenses/THIRD_PARTY_LICENSES_FRONTEND.txt
+
+src-tauri/Henkan_Hakase.provisionprofile
+
+# App Store 配布用の成果物・秘密鍵
+*.pkg
+*.p8
+*.p12
+/private_keys/
