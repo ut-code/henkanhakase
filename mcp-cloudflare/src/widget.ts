@@ -2,12 +2,6 @@ import { App } from "@modelcontextprotocol/ext-apps";
 import { z } from "zod";
 import type { Format } from "../../src/formats.ts";
 
-interface ChatGPTFile {
-  file_id: string;
-  file_name?: string;
-  mime_type?: string;
-}
-
 interface ChatGPTBridge {
   getFileDownloadUrl?(input: {
     fileId: string;
@@ -149,11 +143,7 @@ const runConversion = async (input: z.infer<typeof toolInputSchema>) => {
     link.href = outputUrl;
     link.download = outputFile.name;
     link.textContent = `${outputFile.name} をダウンロード`;
-    const preview = document.createElement("img");
-    preview.src = outputUrl;
-    preview.alt = outputFile.name;
-    preview.style.maxWidth = "100%";
-    root.replaceChildren(preview, link);
+    root.replaceChildren(link);
     root.setAttribute("aria-live", "polite");
   } catch (error) {
     root.textContent =
