@@ -1,4 +1,4 @@
-import { App } from "@modelcontextprotocol/ext-apps";
+import { App, PostMessageTransport } from "@modelcontextprotocol/ext-apps";
 import { z } from "zod";
 import type { Format } from "../../src/formats.ts";
 
@@ -151,7 +151,11 @@ const runConversion = async (input: z.infer<typeof toolInputSchema>) => {
   }
 };
 
-const app = new App({ name: "henkanhakase", version: "1.1.0" });
+const app = new App(
+  { name: "henkanhakase", version: "1.1.0" },
+  {},
+  { webMcpBridge: false },
+);
 app.addEventListener("toolinput", ({ arguments: input }) => {
   const parsedInput = toolInputSchema.safeParse(input);
   if (!parsedInput.success) {
@@ -161,9 +165,11 @@ app.addEventListener("toolinput", ({ arguments: input }) => {
   void runConversion(parsedInput.data);
 });
 
-void app.connect().catch((error: unknown) => {
-  root.textContent =
-    error instanceof Error
-      ? `アプリを初期化できませんでした: ${error.message}`
-      : "アプリを初期化できませんでした。";
-});
+void app
+  .connect(new PostMessageTransport(window.parent, window.parent))
+  .catch((error: unknown) => {
+    root.textContent =
+      error instanceof Error
+        ? `アプリを初期化できませんでした: ${error.message}`
+        : "アプリを初期化できませんでした。";
+  });
