@@ -340,13 +340,18 @@ jobs:
           name: ffmpeg-source
           path: release-assets/ffmpeg-source
 
+      # RELEASE_NOTES.md のファイル名に書いた {{VERSION}} をタグのバージョンに置き換える
+      - name: Fill version in release notes
+        shell: bash
+        run: sed "s/{{VERSION}}/${GITHUB_REF_NAME#v}/g" RELEASE_NOTES.md > release-notes.md
+
       - name: Publish draft release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
           name: henkanhakase ${{ github.ref_name }}
           draft: true
-          body_path: RELEASE_NOTES.md
+          body_path: release-notes.md
           fail_on_unmatched_files: true
           files: |
             release-assets/bundles/**/*.AppImage

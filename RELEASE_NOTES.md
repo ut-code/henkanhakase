@@ -10,20 +10,20 @@
 
 ### Windows
 
-- `henkanhakase_1.0.0_x64-setup.exe`（おすすめ）
-- `henkanhakase_1.0.0_x64_en-US.msi`（企業などで MSI 形式が必要な場合）
+- `henkanhakase_{{VERSION}}_x64-setup.exe`（おすすめ）
+- `henkanhakase_{{VERSION}}_x64_en-US.msi`（企業などで MSI 形式が必要な場合）
 
 ### macOS
 
-- Apple Silicon（M1 以降）: `henkanhakase_1.0.0_aarch64.dmg`
+- Apple Silicon（M1 以降）: `henkanhakase_{{VERSION}}_aarch64.dmg`
 
 ### Linux
 
-- Ubuntu / Debian 系: `henkanhakase_1.0.0_amd64.deb`  
-  `sudo apt install ./henkanhakase_1.0.0_amd64.deb` でインストールできます。
-- Fedora / openSUSE 系: `henkanhakase-1.0.0-1.x86_64.rpm`  
-  `sudo dnf install ./henkanhakase-1.0.0-1.x86_64.rpm` でインストールできます。
-- その他のディストリビューション: `henkanhakase_1.0.0_amd64.AppImage`
+- Ubuntu / Debian 系: `henkanhakase_{{VERSION}}_amd64.deb`  
+  `sudo apt install ./henkanhakase_{{VERSION}}_amd64.deb` でインストールできます。
+- Fedora / openSUSE 系: `henkanhakase-{{VERSION}}-1.x86_64.rpm`  
+  `sudo dnf install ./henkanhakase-{{VERSION}}-1.x86_64.rpm` でインストールできます。
+- その他のディストリビューション: `henkanhakase_{{VERSION}}_amd64.AppImage`
 
 ## ライセンス
 
