@@ -46,15 +46,44 @@ if (Test-Path $outDir) {
 }
 New-Item -ItemType Directory -Path $layoutDir | Out-Null
 
-# Tauri のビルド結果(アプリ本体、同梱の FFmpeg、ライセンス類)を集める
-foreach ($file in @("henkanhakase.exe", "henkanhakase-ffmpeg.exe", "LICENSE")) {
-  $source = Join-Path $releaseDir $file
+function Copy-Required([string]$source, [string]$destination, [string]$hint) {
   if (-not (Test-Path $source)) {
-    throw "$source が見つかりません。先に npm run tauri build を実行してください。"
+    throw "$source が見つかりません。$hint"
   }
-  Copy-Item $source $layoutDir
+  $parent = Split-Path $destination -Parent
+  if (-not (Test-Path $parent)) {
+    New-Item -ItemType Directory -Path $parent | Out-Null
+  }
+  Copy-Item $source $destination
 }
-Copy-Item (Join-Path $releaseDir "licenses") $layoutDir -Recurse
+
+# アプリ本体は Tauri のビルド結果を使う
+Copy-Required (Join-Path $releaseDir "henkanhakase.exe") (Join-Path $layoutDir "henkanhakase.exe") `
+  "先に npm run tauri build を実行してください。"
+
+# 同梱の FFmpeg とライセンス類は、tauri-build が target/release に置くコピーではなくコピー元から集める。
+# 新しい Cargo はビルドディレクトリの構成が変わり、tauri-build のコピー先が target/release からずれることがあるため
+Copy-Required (Join-Path $tauriDir "binaries/henkanhakase-ffmpeg-x86_64-pc-windows-msvc.exe") `
+  (Join-Path $layoutDir "henkanhakase-ffmpeg.exe") "先に scripts/build-ffmpeg.sh gpl windows でビルドしてください。"
+
+# bundle.resources の「コピー元: 配置先」を再現する。Tauri と同じく後の設定が前の設定を上書きし、null は削除を表す。
+# MSIX は GPL 版の FFmpeg を同梱する前提なので、Mac App Store 用の tauri.lgpl.conf.json は読まない
+$resourceMap = [ordered]@{}
+foreach ($config in @("tauri.conf.json", "tauri.windows.conf.json")) {
+  $resources = (Get-Content (Join-Path $tauriDir $config) -Raw | ConvertFrom-Json).bundle.resources
+  if (-not $resources) { continue }
+  foreach ($resource in $resources.PSObject.Properties) {
+    if ($null -eq $resource.Value) {
+      $resourceMap.Remove($resource.Name)
+    } else {
+      $resourceMap[$resource.Name] = $resource.Value
+    }
+  }
+}
+foreach ($source in $resourceMap.Keys) {
+  Copy-Required (Join-Path $tauriDir $source) (Join-Path $layoutDir $resourceMap[$source]) `
+    "ライセンス類を生成・ダウンロードしてから実行してください。"
+}
 
 # アイコンは tauri icon で生成済みのものを使う
 $assetsDir = New-Item -ItemType Directory -Path (Join-Path $layoutDir "Assets")
