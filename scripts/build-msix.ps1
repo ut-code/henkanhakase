@@ -46,25 +46,90 @@ if (Test-Path $outDir) {
 }
 New-Item -ItemType Directory -Path $layoutDir | Out-Null
 
-# Tauri のビルド結果(アプリ本体、同梱の FFmpeg、ライセンス類)を集める
-foreach ($file in @("henkanhakase.exe", "henkanhakase-ffmpeg.exe", "LICENSE")) {
-  $source = Join-Path $releaseDir $file
+function Copy-Required([string]$source, [string]$destination, [string]$hint) {
   if (-not (Test-Path $source)) {
-    throw "$source が見つかりません。先に npm run tauri build を実行してください。"
+    throw "$source が見つかりません。$hint"
   }
-  Copy-Item $source $layoutDir
+  $parent = Split-Path $destination -Parent
+  if (-not (Test-Path $parent)) {
+    New-Item -ItemType Directory -Path $parent | Out-Null
+  }
+  Copy-Item $source $destination
 }
-Copy-Item (Join-Path $releaseDir "licenses") $layoutDir -Recurse
 
-# アイコンは tauri icon で生成済みのものを使う
-$assetsDir = New-Item -ItemType Directory -Path (Join-Path $layoutDir "Assets")
-foreach ($icon in @("Square44x44Logo.png", "Square150x150Logo.png", "StoreLogo.png")) {
-  Copy-Item (Join-Path $tauriDir "icons/$icon") $assetsDir
+# アプリ本体は Tauri のビルド結果を使う
+Copy-Required (Join-Path $releaseDir "henkanhakase.exe") (Join-Path $layoutDir "henkanhakase.exe") `
+  "先に npm run tauri build を実行してください。"
+
+# 同梱の FFmpeg とライセンス類は、tauri-build が target/release に置くコピーではなくコピー元から集める。
+# 新しい Cargo はビルドディレクトリの構成が変わり、tauri-build のコピー先が target/release からずれることがあるため
+Copy-Required (Join-Path $tauriDir "binaries/henkanhakase-ffmpeg-x86_64-pc-windows-msvc.exe") `
+  (Join-Path $layoutDir "henkanhakase-ffmpeg.exe") "先に scripts/build-ffmpeg.sh gpl windows でビルドしてください。"
+
+# bundle.resources の「コピー元: 配置先」を再現する。Tauri と同じく後の設定が前の設定を上書きし、null は削除を表す。
+# MSIX は GPL 版の FFmpeg を同梱する前提なので、Mac App Store 用の tauri.lgpl.conf.json は読まない
+$resourceMap = [ordered]@{}
+foreach ($config in @("tauri.conf.json", "tauri.windows.conf.json")) {
+  $resources = (Get-Content (Join-Path $tauriDir $config) -Raw | ConvertFrom-Json).bundle.resources
+  if (-not $resources) { continue }
+  foreach ($resource in $resources.PSObject.Properties) {
+    if ($null -eq $resource.Value) {
+      $resourceMap.Remove($resource.Name)
+    } else {
+      $resourceMap[$resource.Name] = $resource.Value
+    }
+  }
 }
-# タスクバーやスタートメニュー用。altform-unplated がないと Windows がアクセントカラーの背景を敷くため、
-# exe と同じ見た目になるよう icon.ico から取り出した画像を入れる
-foreach ($size in @(16, 24, 32, 48, 256)) {
-  Copy-Item (Join-Path $tauriDir "icons/Square44x44Logo.targetsize-${size}_altform-unplated.png") $assetsDir
+foreach ($source in $resourceMap.Keys) {
+  Copy-Required (Join-Path $tauriDir $source) (Join-Path $layoutDir $resourceMap[$source]) `
+    "ライセンス類を生成・ダウンロードしてから実行してください。"
+}
+
+# アイコンは icons/icon.png (512px) から、Windows が要求する全サイズを生成する。
+# 要求されたサイズや種類がないと、Windows は近い画像を拡大縮小したうえでアクセントカラーの背景(プレート)を敷く。
+# 表示倍率 200% などでは 44px の画像しかないとこれが起きるため、Microsoft の推奨どおりに揃える
+# https://learn.microsoft.com/windows/apps/design/style/iconography/app-icon-construction
+Add-Type -AssemblyName System.Drawing
+$iconSource = [System.Drawing.Image]::FromFile((Join-Path $tauriDir "icons/icon.png"))
+function Save-Icon([int]$size, [string]$name) {
+  $bitmap = New-Object System.Drawing.Bitmap $size, $size, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+  $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+  $attributes = New-Object System.Drawing.Imaging.ImageAttributes
+  try {
+    $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+    $graphics.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+    $graphics.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
+    $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
+    # 縁に半透明のにじみが出ないようにする
+    $attributes.SetWrapMode([System.Drawing.Drawing2D.WrapMode]::TileFlipXY)
+    $graphics.DrawImage($iconSource, (New-Object System.Drawing.Rectangle 0, 0, $size, $size),
+      0, 0, $iconSource.Width, $iconSource.Height, [System.Drawing.GraphicsUnit]::Pixel, $attributes)
+    $bitmap.Save((Join-Path $assetsDir $name), [System.Drawing.Imaging.ImageFormat]::Png)
+  } finally {
+    $attributes.Dispose()
+    $graphics.Dispose()
+    $bitmap.Dispose()
+  }
+}
+
+$assetsDir = New-Item -ItemType Directory -Path (Join-Path $layoutDir "Assets")
+try {
+  # 表示倍率ごとの画像 (スタートメニューのタイル、ストアなど)
+  $scales = @(100, 125, 150, 200, 400)
+  foreach ($logo in @(@{ Name = "Square44x44Logo"; Size = 44 }, @{ Name = "Square150x150Logo"; Size = 150 }, @{ Name = "StoreLogo"; Size = 50 })) {
+    foreach ($scale in $scales) {
+      Save-Icon ([int][math]::Round($logo.Size * $scale / 100)) "$($logo.Name).scale-$scale.png"
+    }
+  }
+  # タスクバー、スタートメニューの一覧、検索、エクスプローラーなどのピクセル指定の画像。
+  # altform-unplated はダークテーマ、altform-lightunplated はライトテーマのときに背景なしで使われる
+  foreach ($size in @(16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 256)) {
+    foreach ($form in @("", "_altform-unplated", "_altform-lightunplated")) {
+      Save-Icon $size "Square44x44Logo.targetsize-$size$form.png"
+    }
+  }
+} finally {
+  $iconSource.Dispose()
 }
 
 (Get-Content (Join-Path $msixSourceDir "AppxManifest.xml") -Raw).Replace("{{VERSION}}", $packageVersion) |
